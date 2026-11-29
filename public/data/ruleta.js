@@ -21,7 +21,8 @@
    Opcionales:
      variantes   Lista de textos: la app elige uno al azar al salir.
      segundos    Cuenta regresiva en pantalla (ej. shot de 10 segundos).
-     foto        true = el botón principal abre la cámara y sube la foto al muro.
+     foto        true = abre la cámara; después pregunta si la foto sale en el
+                 mural (Sí: se sube con el marco · No: solo se guarda en el cel).
      tipo        "pickup" = pantalla de pickup lines (data/pickup-lines.js).
      sinAlcohol  Texto para cuando activaron «Hoy no tomo». Si no lo pones,
                  la app cambia sola «shot» por «trago de agua».
@@ -81,14 +82,14 @@ window.RULETA = {
     /* ---------- CON EXTRAÑOS ---------- */
     { emoji: "🥃", ruleta: "SHOT VECINOS", texto: "Shot con alguien de la mesa de al lado", categoria: "extranos", peso: 1 },
     { emoji: "🥃", ruleta: "SHOT EXTRAÑO", texto: "Shot con un extraño del antro", categoria: "extranos", peso: 1 },
-    { emoji: "📸", ruleta: "FOTO EXTRAÑO", texto: "Foto con un extraño", categoria: "extranos", peso: 1 },
+    { emoji: "📸", ruleta: "FOTO EXTRAÑO", texto: "Foto con un extraño", categoria: "extranos", peso: 1, foto: true },
     { emoji: "📸", ruleta: "FOTO VECINOS", texto: "Foto con la mesa de al lado", categoria: "extranos", peso: 1, foto: true },
 
     /* ---------- MISIONES (salen en pantalla grande con el logo, para enseñarlas) ---------- */
     { emoji: "🎯", ruleta: "INVÍTALE", texto: "«La ruleta me obligó a invitarte un shot»", categoria: "misiones", peso: 1,
       sinAlcohol: "«La ruleta me obligó a invitarte un drink»" },
     { emoji: "🥃", ruleta: "SHOT GUAPA", texto: "Shot con la persona más guapa del antro", categoria: "misiones", peso: 1 },
-    { emoji: "📸", ruleta: "FOTO GUAPA", texto: "Foto con la persona más guapa del antro", categoria: "misiones", peso: 1 },
+    { emoji: "📸", ruleta: "FOTO GUAPA", texto: "Foto con la persona más guapa del antro", categoria: "misiones", peso: 1, foto: true },
     { emoji: "📲", ruleta: "INSTAGRAM", texto: "Pídele su Instagram a la persona que te gusta (si no vas, shot)", categoria: "misiones", peso: 1 },
     { emoji: "💬", ruleta: "CUMPLIDO", texto: "Dile un cumplido a tu crush", categoria: "misiones", peso: 1 },
     { emoji: "🎡", ruleta: "TRÁELA", texto: "Lleva a la persona que te gusta a tu mesa para que gire la ruleta", categoria: "misiones", peso: 1 },

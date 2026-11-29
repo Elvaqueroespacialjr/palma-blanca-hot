@@ -57,7 +57,7 @@
 #tm .post-h span{font-size:12px;color:var(--muted);white-space:nowrap}
 #tm .post img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#0b1630}
 #tm .post-f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;font-size:13px;color:var(--gold-2)}
-#tm .post-del{background:none;border:1.5px solid var(--line);color:var(--cream);border-radius:6px;padding:7px 11px;font-size:13px;cursor:pointer;white-space:nowrap}
+#tm .post-del{background:none;border:0;color:var(--muted);font-size:12.5px;text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer;opacity:.8;white-space:nowrap}
 #tm .muro-vacio{border:2px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;display:flex;flex-direction:column;gap:6px}
 #tm .muro-vacio b{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;text-transform:uppercase}
 #tm .muro-vacio span{font-size:14px;color:var(--muted)}
@@ -94,3 +94,7 @@
 #tm .ov .rl-linea.swap{animation:pop .3s ease-out}
 #tm .ov .acc2 .btn:disabled{opacity:.45}
 @media (prefers-reduced-motion:reduce){#tm .rl-wrap.barajeo svg#rsvg2{animation:none}}
+
+/* Foto de reto y mural */
+#tm .ov .rl-prev{width:min(62vw,260px);max-height:30vh;object-fit:cover;border-radius:12px;border:3px solid #f2c97a;margin:14px auto 0;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+#tm .post-tag{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#f2c97a;border:1px solid rgba(242,201,122,.5);border-radius:99px;padding:1px 8px;margin-right:auto;margin-left:8px;white-space:nowrap}

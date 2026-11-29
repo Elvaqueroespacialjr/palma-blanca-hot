@@ -7,7 +7,7 @@
    La lista y la versión las escribe herramientas/actualizar-sw.mjs:
    córrelo antes de publicar si agregas o cambias archivos.
    ===================================================================== */
-const VERSION = "202611292130"; // AUTO-VERSION
+const VERSION = "202611292144"; // AUTO-VERSION
 const ARCHIVOS = /* AUTO-LISTA */ ["antro.css","antro.js","data/pickup-lines.js","data/ruleta.js","fonts/barlow-condensed-600.0a7db401.woff2","fonts/barlow-condensed-700.05ba48a1.woff2","fonts/barlow-condensed-800.db5ae356.woff2","fonts/montserrat-400.6e2658ad.woff2","fonts/montserrat-500.12a7d81d.woff2","fonts/montserrat-600.a4f64ab8.woff2","fonts/montserrat-700.ae5da15d.woff2","general.css","general.js","icons/apple-touch-icon.png","icons/icono-192.png","icons/icono-512.png","img/astertap.55d52eb5.png","img/botella.313afcd4.png","img/drink-cristalino-tonic.eb3912c8.jpg","img/drink-el-abuelo.172bc7c0.jpg","img/drink-fresa-palma.b5dec67a.jpg","img/drink-margarita.a1dedf34.jpg","img/drink-palmita.8c19ebb6.jpg","img/hero.08e956b9.png","img/margarita.acd01f0a.jpg","img/palm.3b6a6a7b.png","img/paloma.ff056014.jpg","index.html","lapeda-data.js","manifest.webmanifest","privacidad-data.js"];
 const CACHE = "pbhot-" + VERSION;
 

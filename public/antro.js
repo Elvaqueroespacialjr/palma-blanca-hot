@@ -129,7 +129,7 @@ function fitFont(x, text, weight, size, family, maxW, min) {
   let s = size; x.font = `${weight} ${s}px ${family}`;
   while (x.measureText(text).width > maxW && s > min) { s -= 2; x.font = `${weight} ${s}px ${family}`; }
 }
-async function marcoFoto(src, nick, fecha) {
+async function marcoFoto(src, nick, fecha, etiqueta) {
   try { await Promise.all([document.fonts.load("800 72px 'Barlow Condensed'"), document.fonts.load("700 34px 'Barlow Condensed'"), document.fonts.load("500 20px Montserrat")]); } catch (e) {}
   const W = 1080, H = 1440, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
   const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#13244b"); bg.addColorStop(1, "#0b1630"); x.fillStyle = bg; x.fillRect(0, 0, W, H);
@@ -140,6 +140,15 @@ async function marcoFoto(src, nick, fecha) {
   x.drawImage(src, M + (PW - dw) / 2, PY + (PH - dh) / 2, dw, dh);
   const vg = x.createLinearGradient(0, PY + PH - 240, 0, PY + PH); vg.addColorStop(0, "rgba(11,22,48,0)"); vg.addColorStop(1, "rgba(11,22,48,.45)");
   x.fillStyle = vg; x.fillRect(M, PY + PH - 240, PW, 240); x.restore();
+  // Etiqueta (ej. «Reto de la ruleta») arriba a la izquierda de la foto
+  if (etiqueta) {
+    const et = "📸 " + String(etiqueta).toUpperCase(); x.font = "800 38px 'Barlow Condensed',sans-serif"; try { x.letterSpacing = "2px"; } catch (e) {}
+    const ew = x.measureText(et).width + 44, ex = M + 26, ey = PY + 26;
+    x.fillStyle = "rgba(42,6,16,.82)"; x.beginPath(); if (x.roundRect) x.roundRect(ex, ey, ew, 62, 31); else x.rect(ex, ey, ew, 62); x.fill();
+    x.strokeStyle = "#f2c97a"; x.lineWidth = 2; x.stroke();
+    x.fillStyle = "#f2c97a"; x.textAlign = "left"; x.textBaseline = "middle"; x.fillText(et, ex + 22, ey + 33);
+    try { x.letterSpacing = "0px"; } catch (e) {} x.textBaseline = "alphabetic";
+  }
   // Doble filete dorado
   x.strokeStyle = "#c9a46a"; x.lineWidth = 3; x.strokeRect(M - 16, PY - 16, PW + 32, PH + 32);
   x.strokeStyle = "rgba(201,164,106,.45)"; x.lineWidth = 1.5; x.strokeRect(M - 28, PY - 28, PW + 56, PH + 56);
@@ -178,11 +187,12 @@ async function subir(blob, tipo) {
   Object.keys(t).forEach(k => { if (Date.now() - Number(k.split("-")[0]) > DAY) delete t[k]; });
   setTokens(t); log("foto_muro", tipo); return d;
 }
-const ETIQUETA = { selfie: "Selfie de la noche", ruleta: "La ruleta", muro: "Foto de la noche" };
+const ETIQUETA = { selfie: "Selfie de la noche", ruleta: "Reto de la ruleta", muro: "Foto de la noche" };
 const nombreFoto = (nick, tipo) => (nick && nick !== "Anónimo") ? nick : (ETIQUETA[tipo] || ETIQUETA.muro);
+const enmarcar = (src, tipo) => marcoFoto(src, nombreFoto(S.nombre, tipo), fmtFecha(new Date()), tipo === "ruleta" ? ETIQUETA.ruleta : "");
 async function publicar(src, tipo) {
   let blob = null;
-  try { blob = await marcoFoto(src, nombreFoto(S.nombre, tipo), fmtFecha(new Date())); } catch (e) { return { ok: false, blob: null }; }
+  try { blob = await enmarcar(src, tipo); } catch (e) { return { ok: false, blob: null }; }
   try { const d = await subir(blob, tipo); return { ok: true, blob, d }; } catch (e) { return { ok: false, blob }; }
 }
 /* Sube con pantalla de "subiendo" y luego muestra el resultado */
@@ -198,13 +208,21 @@ async function publicarUI(src, tipo) {
 function verResultado(r) {
   const ov = document.createElement("div"); ov.className = "aviso"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
   const url = r.blob ? URL.createObjectURL(r.blob) : "";
+  if (r.soloCel) {
+    ov.innerHTML = `<div class="aviso-c res-foto">
+      ${url ? `<img src="${url}" alt="Tu foto con el marco de Palma Blanca">` : ""}
+      <p><b>Tu foto NO se subió al mural.</b> Solo queda en tu cel: guárdala aquí.</p>
+      ${url ? `<button class="btn btn-gold" data-a="share">Guardar en mi cel</button>` : ""}
+      <button class="btn btn-line" data-a="x">Cerrar</button>
+    </div>`;
+  } else
   ov.innerHTML = `<div class="aviso-c res-foto">
     ${url ? `<img src="${url}" alt="Tu foto con el marco de Palma Blanca">` : ""}
     <p>${r.ok ? "<b>¡Ya está en el muro!</b> Se borra sola en 24 horas, o antes si tú la borras." : "No se pudo subir al muro. Revisa tu señal e inténtalo otra vez. Mientras, puedes compartirla desde tu cel."}</p>
     ${url ? `<button class="btn btn-gold" data-a="share">Compartir en tu historia</button>` : ""}
-    <div class="row2">${r.ok ? `<button class="btn btn-line" data-a="muro">Ver el muro</button>` : url ? `<a class="btn btn-line" href="${url}" download="palma-blanca.jpg" data-a="save">Guardar</a>` : ""}<button class="btn btn-line" data-a="x"${!r.ok && !url ? ' style="grid-column:1/-1"' : ""}>Cerrar</button></div>
+    <div class="row2">${r.ok ? `<button class="btn btn-line" data-a="muro">Ver el mural</button>` : url ? `<a class="btn btn-line" href="${url}" download="palma-blanca.jpg" data-a="save">Guardar</a>` : ""}<button class="btn btn-line" data-a="x"${!r.ok && !url ? ' style="grid-column:1/-1"' : ""}>Cerrar</button></div>
   </div>`;
-  tm.appendChild(ov);
+  tm.appendChild(ov); lock(true);
   ov.addEventListener("click", async e => {
     const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a;
     if (a === "share") {
@@ -235,9 +253,9 @@ function pintarMuro() {
   const list = muroData.filter(f => f.exp > now);
   if (!list.length) { box.innerHTML = `<div class="muro-vacio"><b>Todavía no hay fotos</b><span>Sé el primero en subir una. Se borra sola en 24 horas.</span></div>`; return; }
   box.innerHTML = list.map(f => `<article class="post">
-      <div class="post-h"><b>${esc(nombreFoto(f.nick, f.tipo))}</b><span>${hace(now - f.ts)}</span></div>
+      <div class="post-h"><b>${esc(nombreFoto(f.nick, f.tipo))}</b>${f.tipo === "ruleta" && f.nick && f.nick !== "Anónimo" ? `<span class="post-tag">📸 ${ETIQUETA.ruleta}</span>` : ""}<span>${hace(now - f.ts)}</span></div>
       <img src="${esc(BASE + f.url)}" alt="${esc(nombreFoto(f.nick, f.tipo))} en el muro de Palma Blanca" loading="lazy" decoding="async">
-      <div class="post-f"><span class="post-t">⏳ ${restante(f.exp - now)}</span>${mine[f.id] || staffPin ? `<button class="post-del" data-del="${esc(f.id)}">${mine[f.id] ? "Borrar mi foto" : "Quitar (staff)"}</button>` : ""}</div>
+      <div class="post-f"><span class="post-t">⏳ ${restante(f.exp - now)}</span><button class="post-del" data-del="${esc(f.id)}">Quitar foto</button></div>
     </article>`).join("");
 }
 async function cargarMuro(silencioso) {
@@ -256,12 +274,20 @@ async function cargarMuro(silencioso) {
 }
 async function borrarFoto(id) {
   const mine = tokens()[id];
-  const ok = await avisar(mine ? "¿Borrar tu foto del muro? Se borra para siempre." : "¿Quitar esta foto del muro? Se borra para siempre.", "Sí, borrarla", "Cancelar");
-  if (!ok) return;
-  const h = {}; if (mine) h["x-token"] = mine; else if (staffPin) h["x-staff-pin"] = staffPin;
+  let pin = staffPin;
+  if (mine || staffPin) {
+    const ok = await avisar(mine ? "¿Quitar tu foto del mural? Se borra para siempre." : "¿Quitar esta foto del mural? Se borra para siempre.", "Sí, quitarla", "Cancelar");
+    if (!ok) return;
+  } else {
+    /* Fotos de otra persona: solo el staff las puede quitar (así nadie borra las fotos de los demás) */
+    pin = await avisar("Esta foto la subió otra persona: solo ella o el staff la pueden quitar. <b>Si sales en la foto y quieres que la quiten, pídeselo al staff.</b><br><br>Staff: escribe el PIN.", "Quitar foto", "Cancelar",
+      `<input type="password" inputmode="text" autocomplete="off" maxlength="40" placeholder="PIN del staff" aria-label="PIN del staff">`);
+    if (!pin) return;
+  }
+  const h = {}; if (mine) h["x-token"] = mine; else if (pin) h["x-staff-pin"] = pin;
   try {
     const r = await fetch(API + "?id=" + encodeURIComponent(id), { method: "DELETE", headers: h });
-    if (r.status === 403) { toast("No se pudo: esta foto no es tuya."); return; }
+    if (r.status === 403) { toast(mine ? "No se pudo quitar. Intenta otra vez." : "PIN incorrecto."); return; }
     if (!r.ok) throw new Error(r.status);
     const t = tokens(); delete t[id]; setTokens(t);
     muroData = (muroData || []).filter(f => f.id !== id); pintarMuro(); toast("Foto borrada.");
@@ -287,6 +313,51 @@ async function subirAlMuro(tipo, titulo, sub) {
   return await new Promise(res => {
     camara({ titulo: titulo || "Foto para el muro", sub: sub || "Se borra sola en 24 h", facing: "environment", usarTxt: "Subir al muro",
       onFoto: async src => { res(await publicarUI(src, tipo)); }, onCancel: () => res(null) });
+  });
+}
+
+/* =====================================================================
+   FOTO DE RETO (ruleta): cámara → «¿Te late que salga en el mural?»
+   Sí: se sube con el marco y la etiqueta «Reto de la ruleta».
+   No: solo se guarda en el cel, no se sube.
+   ===================================================================== */
+function fotoReto(titulo) {
+  return new Promise(res => {
+    camara({ titulo: titulo || "Foto del reto", sub: "Reto de la ruleta", facing: "environment", usarTxt: "Usar esta foto",
+      onFoto: src => preguntarMural(src).then(res), onCancel: () => res(null) });
+  });
+}
+function preguntarMural(src) {
+  return new Promise(res => {
+    let prev = ""; try { const k = 520, s = Math.min(1, k / Math.max(src.width, src.height)), m = document.createElement("canvas"); m.width = src.width * s; m.height = src.height * s; m.getContext("2d").drawImage(src, 0, 0, m.width, m.height); prev = m.toDataURL("image/jpeg", .75); } catch (e) {}
+    const ov = document.createElement("div"); ov.className = "ov ov-mision"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = `${ASSET.logo ? `<img class="rl-logo" src="${ASSET.logo}" alt="Tequila Palma Blanca">` : ""}
+      <div class="eti">Reto de la ruleta</div>
+      <div class="big largo">¿Te late que tu foto salga en el mural de Palma Blanca? 📸</div>
+      ${prev ? `<img class="rl-prev" src="${prev}" alt="Tu foto">` : ""}
+      <p class="rl-juego" style="margin-top:10px">Súbela solo si todos los que salen están de acuerdo. Se borra sola en 24 horas.</p>
+      <div class="acc2">
+        <button class="btn" data-m="si" style="background:#f2c97a;color:#2a0610">✅ Sí, súbela</button>
+        <button class="btn" data-m="no" style="background:transparent;color:#f6e7d6;border:2px solid #f6e7d6">❌ No</button>
+      </div>`;
+    tm.appendChild(ov); lock(true); vib(20);
+    ov.addEventListener("click", async e => {
+      const b = e.target.closest("[data-m]"); if (!b) return;
+      ov.remove();
+      if (b.dataset.m === "si") {
+        if (!S.nombre) {
+          const n = await avisar("¿Con qué apodo firmamos tu foto?", "Listo", "Sin apodo",
+            `<input type="text" maxlength="15" autocomplete="nickname" placeholder="Tu apodo" aria-label="Tu apodo">`);
+          if (n && n.trim()) { S.nombre = n.replace(/\s+/g, " ").trim().slice(0, 15); save(); }
+        }
+        res(await publicarUI(src, "ruleta"));
+      } else {
+        let blob = null; try { blob = await enmarcar(src, "ruleta"); } catch (err) {}
+        log("foto_solo_cel", "ruleta");
+        verResultado({ ok: false, soloCel: true, blob });
+        res({ ok: false, soloCel: true });
+      }
+    });
   });
 }
 
@@ -661,8 +732,8 @@ function resultado(c) {
     if (r === "ok") {
       cerrar();
       if (c.foto) {
-        const res = await subirAlMuro("ruleta", titulo, "Ruleta · se sube al muro");
-        if (res && res.ok) cobrarRuleta(c.id, pts, "Foto en el muro");
+        const res = await fotoReto(titulo);
+        if (res && (res.ok || res.soloCel)) cobrarRuleta(c.id, pts, res.ok ? "Foto en el mural" : "Foto del reto");
         return;
       }
       cobrarRuleta(c.id, pts, mision ? "Misión" : "Ruleta");
