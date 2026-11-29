@@ -39,20 +39,22 @@ window.RULETA = {
   /* En estas categorías aparece el botón «Me paso → tomo shot» */
   conMePaso: ["besos", "contacto", "atrevidas", "extranos", "misiones"],
 
-  /* Nombre, puntos, colores e ícono de cada categoría.
+  /* Nombre, puntos, colores e ícono de cada categoría (colores de la marca:
+     azul marino #0F1D3A, blanco hueso #EFE8D8, kraft #C9A46A).
      color = fondo de la rebanada · texto = color de las letras.
+     Los mismos colores se usan en la etiqueta y el ícono de la pantalla del reto.
      icono = ícono dorado de la pantalla del reto:
              shot | labios | corazon | llama | personas | diana | camara
              (las opciones con foto: true usan siempre «camara»).
      Dos rebanadas vecinas nunca son del mismo color (contacto y atrevidas
      comparten color, así que tampoco quedan juntas entre ellas).        */
   categorias: {
-    shots:     { nombre: "Shots",        puntos: 10, color: "#D4A85A", texto: "#2A0A10", icono: "shot" },
-    besos:     { nombre: "Besos",        puntos: 25, color: "#B3202E", texto: "#F3E6D0", icono: "labios" },
-    contacto:  { nombre: "Contacto",     puntos: 15, color: "#5C1220", texto: "#F3E6D0", icono: "corazon" },
-    atrevidas: { nombre: "Atrevidas",    puntos: 15, color: "#5C1220", texto: "#F3E6D0", icono: "llama" },
-    extranos:  { nombre: "Con extraños", puntos: 20, color: "#F3E6D0", texto: "#5C1220", icono: "personas" },
-    misiones:  { nombre: "Misión",       puntos: 30, color: "#D9544D", texto: "#F3E6D0", icono: "diana" }
+    shots:     { nombre: "Shots",        puntos: 10, color: "#C9A46A", texto: "#0F1D3A", icono: "shot" },
+    besos:     { nombre: "Besos",        puntos: 25, color: "#B3202E", texto: "#EFE8D8", icono: "labios" },
+    contacto:  { nombre: "Contacto",     puntos: 15, color: "#6B1626", texto: "#EFE8D8", icono: "corazon" },
+    atrevidas: { nombre: "Atrevidas",    puntos: 15, color: "#6B1626", texto: "#EFE8D8", icono: "llama" },
+    extranos:  { nombre: "Con extraños", puntos: 20, color: "#EFE8D8", texto: "#0F1D3A", icono: "personas" },
+    misiones:  { nombre: "Misión",       puntos: 30, color: "#2350A8", texto: "#EFE8D8", icono: "diana" }
   },
 
   opciones: [

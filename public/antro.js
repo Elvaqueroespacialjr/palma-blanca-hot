@@ -471,8 +471,8 @@ VIEWS.registro = () => {
    a salir en el giro siguiente.
    ===================================================================== */
 /* Colores por categoría (data/ruleta.js); estos son los de respaldo */
-const COLOR_BASE = { shots: ["#D4A85A", "#2A0A10"], besos: ["#B3202E", "#F3E6D0"], contacto: ["#5C1220", "#F3E6D0"],
-  atrevidas: ["#5C1220", "#F3E6D0"], extranos: ["#F3E6D0", "#5C1220"], misiones: ["#D9544D", "#F3E6D0"] };
+const COLOR_BASE = { shots: ["#C9A46A", "#0F1D3A"], besos: ["#B3202E", "#EFE8D8"], contacto: ["#6B1626", "#EFE8D8"],
+  atrevidas: ["#6B1626", "#EFE8D8"], extranos: ["#EFE8D8", "#0F1D3A"], misiones: ["#2350A8", "#EFE8D8"] };
 const CATS = RD.categorias || {};
 const MINIMOS = RD.minimos || {};
 const ME_PASO = new Set(RD.conMePaso || ["besos", "contacto", "atrevidas", "extranos", "misiones"]);
@@ -561,7 +561,7 @@ function contenidoRueda(sl) {
   const r = 152; let p = "";
   sl.forEach(s => {
     const [x0, y0] = P(r, s.a0), [x1, y1] = P(r, s.a1), mid = (s.a0 + s.a1) / 2;
-    p += `<path d="M160 160 L${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${s.c.bg}" stroke="#2a0610" stroke-width="2"/>`;
+    p += `<path d="M160 160 L${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${s.c.bg}" stroke="#0F1D3A" stroke-width="2"/>`;
     const lbl = String(S.sobrio ? aAgua(s.c.corto) : s.c.corto).toUpperCase(), fs = lbl.length > 12 ? 13.5 : lbl.length > 9 ? 15.5 : 18;
     /* Mitad izquierda de la pantalla (según cómo quedó la ruleta): el texto se voltea para no verse de cabeza */
     const enPantalla = (((mid + rot) % 360) + 360) % 360, voltear = enPantalla > 180;
@@ -588,8 +588,10 @@ const ICONOS = {
   diana: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
   camara: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>'
 };
-const icono = nombre => `<svg class="rl-ico" viewBox="0 0 24 24" fill="none" stroke="#D4A85A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[nombre] || ICONOS.diana}</svg>`;
-const iconoDe = c => icono(c.foto ? "camara" : ((CATS[c.categoria] || {}).icono || { shots: "shot", besos: "labios", contacto: "corazon", atrevidas: "llama", extranos: "personas", misiones: "diana" }[c.categoria]));
+/* El ícono va dentro de un círculo con el color de la categoría; el trazo usa el color de texto de la categoría */
+const icono = (nombre, col) => { col = col || colorDe("shots");
+  return `<span class="rl-ico-c" style="background:${col.bg};color:${col.fg}"><svg class="rl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[nombre] || ICONOS.diana}</svg></span>`; };
+const iconoDe = c => icono(c.foto ? "camara" : ((CATS[c.categoria] || {}).icono || { shots: "shot", besos: "labios", contacto: "corazon", atrevidas: "llama", extranos: "personas", misiones: "diana" }[c.categoria]), colorDe(c.categoria));
 let rot = 0, girando = false, rafId = 0, SL = null;
 /* Para revisar la ruleta en pruebas */
 window.__ruletaPrueba = { armar: () => armarRuleta().map(s => s.c), opciones: OPC, minimos: MINIMOS, espacios: ESPACIOS, setUltima: id => { ultimaId = id; }, historial: [] };
@@ -693,13 +695,14 @@ const tamTexto = t => t.length > 80 ? " muylargo" : t.length > 34 ? " largo" : "
 /* Mismo diseño para todas las pantallas de reto: logo, etiqueta dorada, ícono y texto
    centrados en el espacio libre; botones abajo, todos del mismo ancho. */
 function pantallaReto(o) {
-  return `<div class="rl-centro">${logoHTML()}<div class="eti">${esc(o.eti)}</div>${o.ico || ""}${o.centro}</div>
+  const col = o.col || colorDe("shots");
+  return `<div class="rl-centro">${logoHTML()}<div class="eti rl-eti" style="background:${col.bg};color:${col.fg}">${esc(o.eti)}</div>${o.ico || ""}${o.centro}</div>
     <div class="acc2" id="acc"${o.ocultarBotones ? " hidden" : ""}>${o.botones}</div>
     <div class="rl-juego">Es un juego de Tequila Palma Blanca · Solo +18</div>`;
 }
 const etiDe = c => `${(CATS[c.categoria] || {}).nombre || "Ruleta"} · Ruleta de Palma Blanca`;
 function pantallaFinal(ov, titulo, sub, fiesta) {
-  ov.innerHTML = pantallaReto({ eti: "Pickup line · Ruleta de Palma Blanca", ico: icono("shot"),
+  ov.innerHTML = pantallaReto({ eti: "Pickup line · Ruleta de Palma Blanca", col: colorDe("misiones"), ico: icono("shot", colorDe("shots")),
     centro: `<div class="big${tamTexto(titulo)}">${esc(titulo)}</div>${sub ? `<div class="ins">${esc(sub)}</div>` : ""}`,
     botones: `<button class="btn rl-b" data-r="otra">Girar otra vez</button><button class="btn rl-b2" data-r="cerrar">Cerrar</button>` });
   if (fiesta) celebrar(); vib(fiesta ? [300, 100, 300, 100, 600] : [200, 80, 200]);
@@ -724,7 +727,7 @@ function resultado(c) {
     const prim = c.foto ? "Tomar foto" : mision ? "¡Misión cumplida!" : "¡Hecho!";
     botones = `<button class="btn rl-b" data-r="ok">${esc(prim)}</button>${shot}${otra}`;
   }
-  ov.innerHTML = pantallaReto({ eti: etiDe(c), ico: iconoDe(c), centro, botones, ocultarBotones: !!c.segundos });
+  ov.innerHTML = pantallaReto({ eti: etiDe(c), col: colorDe(c.categoria), ico: iconoDe(c), centro, botones, ocultarBotones: !!c.segundos });
   tm.appendChild(ov); lock(true);
   let t = null;
   if (c.segundos) {
