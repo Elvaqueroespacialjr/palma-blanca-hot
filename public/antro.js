@@ -218,7 +218,7 @@ function verResultado(r) {
   } else
   ov.innerHTML = `<div class="aviso-c res-foto">
     ${url ? `<img src="${url}" alt="Tu foto con el marco de Palma Blanca">` : ""}
-    <p>${r.ok ? "<b>¡Ya está en el muro!</b> Se borra sola en 24 horas, o antes si tú la borras." : "No se pudo subir al muro. Revisa tu señal e inténtalo otra vez. Mientras, puedes compartirla desde tu cel."}</p>
+    <p>${r.ok ? "<b>¡Ya está en el mural!</b> Se borra sola en 24 horas, o antes si tú la borras." : "No se pudo subir al muro. Revisa tu señal e inténtalo otra vez. Mientras, puedes compartirla desde tu cel."}</p>
     ${url ? `<button class="btn btn-gold" data-a="share">Compartir en tu historia</button>` : ""}
     <div class="row2">${r.ok ? `<button class="btn btn-line" data-a="muro">Ver el mural</button>` : url ? `<a class="btn btn-line" href="${url}" download="palma-blanca.jpg" data-a="save">Guardar</a>` : ""}<button class="btn btn-line" data-a="x"${!r.ok && !url ? ' style="grid-column:1/-1"' : ""}>Cerrar</button></div>
   </div>`;
