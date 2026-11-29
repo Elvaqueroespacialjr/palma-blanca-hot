@@ -142,7 +142,7 @@ async function marcoFoto(src, nick, fecha, etiqueta) {
   x.fillStyle = vg; x.fillRect(M, PY + PH - 240, PW, 240); x.restore();
   // Etiqueta (ej. «Reto de la ruleta») arriba a la izquierda de la foto
   if (etiqueta) {
-    const et = "📸 " + String(etiqueta).toUpperCase(); x.font = "800 38px 'Barlow Condensed',sans-serif"; try { x.letterSpacing = "2px"; } catch (e) {}
+    const et = String(etiqueta).toUpperCase(); x.font = "800 38px 'Barlow Condensed',sans-serif"; try { x.letterSpacing = "2px"; } catch (e) {}
     const ew = x.measureText(et).width + 44, ex = M + 26, ey = PY + 26;
     x.fillStyle = "rgba(42,6,16,.82)"; x.beginPath(); if (x.roundRect) x.roundRect(ex, ey, ew, 62, 31); else x.rect(ex, ey, ew, 62); x.fill();
     x.strokeStyle = "#f2c97a"; x.lineWidth = 2; x.stroke();
@@ -253,7 +253,7 @@ function pintarMuro() {
   const list = muroData.filter(f => f.exp > now);
   if (!list.length) { box.innerHTML = `<div class="muro-vacio"><b>Todavía no hay fotos</b><span>Sé el primero en subir una. Se borra sola en 24 horas.</span></div>`; return; }
   box.innerHTML = list.map(f => `<article class="post">
-      <div class="post-h"><b>${esc(nombreFoto(f.nick, f.tipo))}</b>${f.tipo === "ruleta" && f.nick && f.nick !== "Anónimo" ? `<span class="post-tag">📸 ${ETIQUETA.ruleta}</span>` : ""}<span>${hace(now - f.ts)}</span></div>
+      <div class="post-h"><b>${esc(nombreFoto(f.nick, f.tipo))}</b>${f.tipo === "ruleta" && f.nick && f.nick !== "Anónimo" ? `<span class="post-tag">${ETIQUETA.ruleta}</span>` : ""}<span>${hace(now - f.ts)}</span></div>
       <img src="${esc(BASE + f.url)}" alt="${esc(nombreFoto(f.nick, f.tipo))} en el muro de Palma Blanca" loading="lazy" decoding="async">
       <div class="post-f"><span class="post-t">⏳ ${restante(f.exp - now)}</span><button class="post-del" data-del="${esc(f.id)}">Quitar foto</button></div>
     </article>`).join("");
@@ -331,15 +331,11 @@ function preguntarMural(src) {
   return new Promise(res => {
     let prev = ""; try { const k = 520, s = Math.min(1, k / Math.max(src.width, src.height)), m = document.createElement("canvas"); m.width = src.width * s; m.height = src.height * s; m.getContext("2d").drawImage(src, 0, 0, m.width, m.height); prev = m.toDataURL("image/jpeg", .75); } catch (e) {}
     const ov = document.createElement("div"); ov.className = "ov ov-mision"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
-    ov.innerHTML = `${ASSET.logo ? `<img class="rl-logo" src="${ASSET.logo}" alt="Tequila Palma Blanca">` : ""}
-      <div class="eti">Reto de la ruleta</div>
-      <div class="big largo">¿Te late que tu foto salga en el mural de Palma Blanca? 📸</div>
-      ${prev ? `<img class="rl-prev" src="${prev}" alt="Tu foto">` : ""}
-      <p class="rl-juego" style="margin-top:10px">Súbela solo si todos los que salen están de acuerdo. Se borra sola en 24 horas.</p>
-      <div class="acc2">
-        <button class="btn" data-m="si" style="background:#f2c97a;color:#2a0610">✅ Sí, súbela</button>
-        <button class="btn" data-m="no" style="background:transparent;color:#f6e7d6;border:2px solid #f6e7d6">❌ No</button>
-      </div>`;
+    ov.innerHTML = pantallaReto({ eti: "Reto de la ruleta · Ruleta de Palma Blanca", ico: icono("camara"),
+      centro: `<div class="big largo">¿Te late que tu foto salga en el mural de Palma Blanca?</div>
+        ${prev ? `<img class="rl-prev" src="${prev}" alt="Tu foto">` : ""}
+        <p class="rl-nota">Súbela solo si todos los que salen están de acuerdo. Se borra sola en 24 horas.</p>`,
+      botones: `<button class="btn rl-b" data-m="si">Sí, súbela</button><button class="btn rl-b2" data-m="no">No</button>` });
     tm.appendChild(ov); lock(true); vib(20);
     ov.addEventListener("click", async e => {
       const b = e.target.closest("[data-m]"); if (!b) return;
@@ -474,20 +470,20 @@ VIEWS.registro = () => {
    se barajean en pantalla y luego gira. La opción que salió no vuelve
    a salir en el giro siguiente.
    ===================================================================== */
-const COL = {
-  oro: { bg: "#c9a46a", fg: "#2a0610" }, rojo: { bg: "#b3122e", fg: "#fff1e0" }, coral: { bg: "#e2364b", fg: "#fff6ec" },
-  vino: { bg: "#4e0919", fg: "#f2c97a" }, noche: { bg: "#0b1630", fg: "#f2c97a" }, papel: { bg: "#f6e7d6", fg: "#7a0d22" }
-};
-/* Colores por posición, para que dos rebanadas vecinas nunca sean iguales */
-const PALETA = ["rojo", "oro", "vino", "papel", "coral", "noche", "rojo", "oro", "vino", "papel"];
+/* Colores por categoría (data/ruleta.js); estos son los de respaldo */
+const COLOR_BASE = { shots: ["#D4A85A", "#2A0A10"], besos: ["#B3202E", "#F3E6D0"], contacto: ["#5C1220", "#F3E6D0"],
+  atrevidas: ["#5C1220", "#F3E6D0"], extranos: ["#F3E6D0", "#5C1220"], misiones: ["#D9544D", "#F3E6D0"] };
 const CATS = RD.categorias || {};
 const MINIMOS = RD.minimos || {};
 const ME_PASO = new Set(RD.conMePaso || ["besos", "contacto", "atrevidas", "extranos", "misiones"]);
 const ESPACIOS = Math.max(2, Math.min(12, Number(RD.espacios) || 8));
+const colorDe = cat => { const c = CATS[cat] || {}, b = COLOR_BASE[cat] || ["#F3E6D0", "#5C1220"]; return { bg: c.color || b[0], fg: c.texto || b[1] }; };
+/* Grupo de color: dos rebanadas del mismo grupo nunca quedan juntas (contacto y atrevidas comparten color) */
+const grupo = o => colorDe(o.categoria).bg.toLowerCase();
 const slug = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
 const OPC = (RD.opciones || []).filter(o => o && o.texto).map((o, i) => ({
   id: o.id || ("o" + i + "-" + slug(o.ruleta || o.texto).slice(0, 24)),
-  emoji: o.emoji || "", corto: o.ruleta || o.texto, texto: o.texto,
+  corto: o.ruleta || o.texto, texto: o.texto,
   categoria: String(o.categoria || "shots"), peso: o.peso == null ? 1 : Math.max(0, Number(o.peso) || 0),
   variantes: Array.isArray(o.variantes) ? o.variantes.filter(t => typeof t === "string" && t.trim()) : null,
   segundos: Number(o.segundos) || 0, foto: !!o.foto, tipo: o.tipo || "", sinAlcohol: o.sinAlcohol || "", puntos: Number(o.puntos) || 0
@@ -502,39 +498,55 @@ function aAgua(t) {
     .replace(/doble shot/gi, "doble trago de agua")
     .replace(/\bshots\b/gi, "tragos de agua")
     .replace(/\bshot\b/gi, "trago de agua")
-    .replace(/\b(toman|toma|tomas|tomo)(?=[\s.,!?)]*$)/gi, "$1 agua")
-    .replace(/🥃/g, "💧");
+    .replace(/\b(toman|toma|tomas|tomo)(?=[\s.,!?)]*$)/gi, "$1 agua");
 }
 const conAgua = (c, t) => S.sobrio ? (c.sinAlcohol || aAgua(t)) : t;
 const puntosDe = c => c.puntos || Number((CATS[c.categoria] || {}).puntos) || 10;
 const conMePaso = c => ME_PASO.has(c.categoria);
 
-/* Escoge n opciones al azar según su peso, sin repetir y sin las de «fuera» */
-function tomar(lista, n, fuera) {
-  const out = []; const pool = lista.filter(o => !fuera.has(o.id) && o.peso > 0);
-  while (out.length < n && pool.length) {
+/* Escoge n opciones al azar según su peso, sin repetir, sin las de «fuera»
+   y sin pasar de «tope» rebanadas del mismo color */
+function tomar(lista, n, fuera, cuenta, tope) {
+  const out = [];
+  while (out.length < n) {
+    const pool = lista.filter(o => !fuera.has(o.id) && o.peso > 0 && (cuenta[grupo(o)] || 0) < tope);
+    if (!pool.length) break;
     const tot = pool.reduce((t, o) => t + o.peso, 0); let r = Math.random() * tot, k = 0;
     for (; k < pool.length - 1; k++) { r -= pool[k].peso; if (r < 0) break; }
-    const o = pool.splice(k, 1)[0]; out.push(o); fuera.add(o.id);
+    const o = pool[k]; out.push(o); fuera.add(o.id); cuenta[grupo(o)] = (cuenta[grupo(o)] || 0) + 1;
   }
   return out;
 }
-/* Cuántas vecinas tienen la misma categoría (la ruleta es circular) */
-const choques = a => a.reduce((n, o, i) => n + (o.categoria === a[(i + 1) % a.length].categoria ? 1 : 0), 0);
+/* Cuántas vecinas son del mismo color (la ruleta es circular) */
+const choques = a => a.reduce((n, o, i) => n + (a.length > 1 && grupo(o) === grupo(a[(i + 1) % a.length]) ? 1 : 0), 0);
+/* Intercala: el color más repetido va en las posiciones pares y los demás siguen en las nones.
+   Si ningún color ocupa más de la mitad, nunca quedan dos iguales juntas (ni la última con la primera). */
+function acomodar(el) {
+  const g = {}; mezclar(el.slice()).forEach(o => { (g[grupo(o)] = g[grupo(o)] || []).push(o); });
+  const orden = mezclar(Object.values(g)).sort((x, y) => y.length - x.length).flat();
+  const n = el.length, pos = [];
+  for (let i = 0; i < n; i += 2) pos.push(i);
+  for (let i = 1; i < n; i += 2) pos.push(i);
+  const res = new Array(n); orden.forEach((o, i) => { res[pos[i]] = o; });
+  const k = Math.floor(Math.random() * n); const giro = res.slice(k).concat(res.slice(0, k));
+  if (!choques(giro)) return giro;
+  /* Respaldo (solo si los datos no alcanzan para separar colores) */
+  let mejor = giro;
+  for (let i = 0; i < 60 && choques(mejor) > 0; i++) { const p = mezclar(el.slice()); if (choques(p) < choques(mejor)) mejor = p; }
+  return mejor;
+}
 let ultimaId = S.ruletaUltima || null;
 function armarRuleta() {
-  const fuera = new Set(ultimaId ? [ultimaId] : []);
+  const fuera = new Set(ultimaId ? [ultimaId] : []), cuenta = {}, tope = Math.floor(ESPACIOS / 2);
   let el = [];
-  Object.keys(MINIMOS).forEach(cat => { el = el.concat(tomar(OPC.filter(o => o.categoria === cat), Number(MINIMOS[cat]) || 0, fuera)); });
-  el = el.concat(tomar(OPC, ESPACIOS - el.length, fuera));
-  /* Acomoda para que no queden juntas dos de la misma categoría (si se puede) */
-  let mejor = mezclar(el.slice());
-  for (let i = 0; i < 40 && choques(mejor) > 0; i++) { const p = mezclar(el.slice()); if (choques(p) < choques(mejor)) mejor = p; }
-  return rebanadas(mejor);
+  Object.keys(MINIMOS).forEach(cat => { el = el.concat(tomar(OPC.filter(o => o.categoria === cat), Number(MINIMOS[cat]) || 0, fuera, cuenta, tope)); });
+  el = el.concat(tomar(OPC, ESPACIOS - el.length, fuera, cuenta, tope));
+  if (el.length < ESPACIOS) el = el.concat(tomar(OPC, ESPACIOS - el.length, fuera, cuenta, Infinity));
+  return rebanadas(acomodar(el));
 }
 function rebanadas(lista) {
   const n = lista.length || 1, each = 360 / n;
-  return lista.map((o, i) => ({ c: Object.assign({}, o, COL[PALETA[i % PALETA.length]]), a0: i * each, a1: (i + 1) * each }));
+  return lista.map((o, i) => ({ c: Object.assign({}, o, colorDe(o.categoria)), a0: i * each, a1: (i + 1) * each }));
 }
 function elegir(sl) {
   const peso = s => Math.max(0, s.c.peso);
@@ -550,10 +562,11 @@ function contenidoRueda(sl) {
   sl.forEach(s => {
     const [x0, y0] = P(r, s.a0), [x1, y1] = P(r, s.a1), mid = (s.a0 + s.a1) / 2;
     p += `<path d="M160 160 L${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${s.c.bg}" stroke="#2a0610" stroke-width="2"/>`;
-    const lbl = String(S.sobrio ? aAgua(s.c.corto) : s.c.corto).toUpperCase(), fs = lbl.length > 12 ? 11.5 : lbl.length > 9 ? 13.5 : 15.5;
-    const giro = `rotate(${(mid - 90).toFixed(2)} 160 160)`;
-    if (s.c.emoji) p += `<text x="${160 + 133}" y="${160 + 6}" text-anchor="middle" transform="${giro}" style="font-size:${[...s.c.emoji].length > 2 ? 10 : 16}px">${esc(s.c.emoji)}</text>`;
-    p += `<text x="${160 + 76}" y="${160 + fs * 0.36}" text-anchor="middle" transform="${giro}" fill="${s.c.fg}" style="font:800 ${fs}px 'Barlow Condensed',sans-serif;letter-spacing:.02em">${esc(lbl)}</text>`;
+    const lbl = String(S.sobrio ? aAgua(s.c.corto) : s.c.corto).toUpperCase(), fs = lbl.length > 12 ? 13.5 : lbl.length > 9 ? 15.5 : 18;
+    /* Mitad izquierda de la pantalla (según cómo quedó la ruleta): el texto se voltea para no verse de cabeza */
+    const enPantalla = (((mid + rot) % 360) + 360) % 360, voltear = enPantalla > 180;
+    const R = 90, giro = `rotate(${(mid - 90).toFixed(2)} 160 160)` + (voltear ? ` rotate(180 ${160 + R} 160)` : "");
+    p += `<text x="${160 + R}" y="160" dy=".35em" text-anchor="middle" transform="${giro}" fill="${s.c.fg}" style="font:800 ${fs}px 'Barlow Condensed',sans-serif;letter-spacing:.03em">${esc(lbl)}</text>`;
   });
   return p + `<circle cx="160" cy="160" r="${r}" fill="none" stroke="#f2c97a" stroke-width="5"/>`;
 }
@@ -563,6 +576,20 @@ function ruedaSVG(sl) {
     <circle cx="160" cy="160" r="32" fill="#4e0919" stroke="#f2c97a" stroke-width="3"/>
     <image href="${ASSET.palm}" x="138" y="136" width="44" height="46" preserveAspectRatio="xMidYMid meet"/></svg>`;
 }
+/* Íconos de línea dorados (24×24, trazo 1.75, puntas redondas; estilo Lucide).
+   Corazón, llama, personas, diana y cámara siguen los trazos de Lucide (licencia ISC);
+   vaso tequilero y labios están dibujados aquí con el mismo estilo. */
+const ICONOS = {
+  shot: '<path d="M5.5 4h13l-1.7 15.3a2 2 0 0 1-2 1.7H9.2a2 2 0 0 1-2-1.7z"/><path d="M6.3 10h11.4"/>',
+  labios: '<path d="M2.5 12.2C4.6 8.2 7 6.5 9 6.5c1.3 0 2.2.6 3 1.5.8-.9 1.7-1.5 3-1.5 2 0 4.4 1.7 6.5 5.7-2.4 3.7-5.6 5.3-9.5 5.3s-7.1-1.6-9.5-5.3z"/><path d="M2.5 12.2c3.2.9 6.4 1.3 9.5 1.3s6.3-.4 9.5-1.3"/>',
+  corazon: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  llama: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  personas: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  diana: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  camara: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>'
+};
+const icono = nombre => `<svg class="rl-ico" viewBox="0 0 24 24" fill="none" stroke="#D4A85A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[nombre] || ICONOS.diana}</svg>`;
+const iconoDe = c => icono(c.foto ? "camara" : ((CATS[c.categoria] || {}).icono || { shots: "shot", besos: "labios", contacto: "corazon", atrevidas: "llama", extranos: "personas", misiones: "diana" }[c.categoria]));
 let rot = 0, girando = false, rafId = 0, SL = null;
 /* Para revisar la ruleta en pruebas */
 window.__ruletaPrueba = { armar: () => armarRuleta().map(s => s.c), opciones: OPC, minimos: MINIMOS, espacios: ESPACIOS, setUltima: id => { ultimaId = id; }, historial: [] };
@@ -577,7 +604,7 @@ VIEWS.ruleta = () => {
       ${ruedaSVG(SL)}
     </div>
     <button class="btn btn-gold rl-girar" id="girar">Girar 🔥</button>
-    <p class="small" style="text-align:center;margin-top:12px">${S.sobrio ? "Modo sin alcohol: los shots se cambian por agua." : "¿No quieres hacer un reto? Dale a «Me paso» y te tomas un shot. Aquí nadie hace nada que no quiera."}</p>
+    <p class="small" style="text-align:center;margin-top:12px">${S.sobrio ? "Modo sin alcohol: los shots se cambian por agua." : "¿No quieres hacer el reto? Dale a «Shot» y te lo tomas. Aquí nadie hace nada que no quiera."}</p>
     <p class="legal-antro" style="text-align:center">Solo mayores de 18 años. Disfruta con responsabilidad.</p>`;
   $("#girar").onclick = girar; $("#rsvg2").onclick = girar;
 };
@@ -624,6 +651,7 @@ function girar() {
       if (t < 1 && $("#rueda2") === g) { rafId = requestAnimationFrame(step); return; }
       girando = false; rot = to % 360;
       if ($("#rueda2") !== g) return;            // salió de la pantalla a media vuelta
+      g.style.transform = `rotate(${rot}deg)`; g.innerHTML = contenidoRueda(sl);   // textos al derecho donde quedaron
       if (b) { b.disabled = false; b.textContent = "Girar 🔥"; }
       ultimaId = s.c.id; S.ruletaUltima = ultimaId; save();
       const mision = s.c.categoria === "misiones";
@@ -661,44 +689,42 @@ function lineaNueva() {
   return ultimaLinea;
 }
 const logoHTML = () => ASSET.logo ? `<img class="rl-logo" src="${ASSET.logo}" alt="Tequila Palma Blanca">` : "";
+const tamTexto = t => t.length > 80 ? " muylargo" : t.length > 34 ? " largo" : "";
+/* Mismo diseño para todas las pantallas de reto: logo, etiqueta dorada, ícono y texto
+   centrados en el espacio libre; botones abajo, todos del mismo ancho. */
+function pantallaReto(o) {
+  return `<div class="rl-centro">${logoHTML()}<div class="eti">${esc(o.eti)}</div>${o.ico || ""}${o.centro}</div>
+    <div class="acc2" id="acc"${o.ocultarBotones ? " hidden" : ""}>${o.botones}</div>
+    <div class="rl-juego">Es un juego de Tequila Palma Blanca · Solo +18</div>`;
+}
+const etiDe = c => `${(CATS[c.categoria] || {}).nombre || "Ruleta"} · Ruleta de Palma Blanca`;
 function pantallaFinal(ov, titulo, sub, fiesta) {
-  ov.classList.add("ov-final");
-  ov.innerHTML = `${logoHTML()}<div class="eti">Pickup line · resultado</div>
-    <div class="rl-emoji" aria-hidden="true">${fiesta ? "🎉" : (S.sobrio ? "💧" : "🥃")}</div>
-    <div class="big">${esc(titulo)}</div>${sub ? `<div class="ins">${esc(sub)}</div>` : ""}
-    <div class="acc2"><button class="btn" data-r="otra" style="background:#f2c97a;color:#2a0610">Girar otra vez</button>
-    <button class="btn" data-r="cerrar" style="background:transparent;color:#f6e7d6;border:2px solid #f6e7d6">Cerrar</button></div>`;
+  ov.innerHTML = pantallaReto({ eti: "Pickup line · Ruleta de Palma Blanca", ico: icono("shot"),
+    centro: `<div class="big${tamTexto(titulo)}">${esc(titulo)}</div>${sub ? `<div class="ins">${esc(sub)}</div>` : ""}`,
+    botones: `<button class="btn rl-b" data-r="otra">Girar otra vez</button><button class="btn rl-b2" data-r="cerrar">Cerrar</button>` });
   if (fiesta) celebrar(); vib(fiesta ? [300, 100, 300, 100, 600] : [200, 80, 200]);
 }
 function resultado(c) {
-  const mision = c.categoria === "misiones", pickup = c.tipo === "pickup", mp = conMePaso(c), pts = puntosDe(c);
+  const pickup = c.tipo === "pickup", mision = c.categoria === "misiones", pts = puntosDe(c);
+  /* En «shots» no hay botón para no hacerlo (el reto ya es tomar); en las demás categorías el botón es «SHOT» */
+  const conShot = c.categoria !== "shots";
   const titulo = conAgua(c, c.variantes && c.variantes.length ? c.variantes[Math.floor(Math.random() * c.variantes.length)] : c.texto);
   log("ruleta", c.id);
-  const fg = mision ? "#f6e7d6" : c.fg, bg = mision ? "#f2c97a" : c.bg, acento = mision ? "#2a0610" : bg;
-  const ov = document.createElement("div"); ov.className = "ov" + (mision ? " ov-mision" : "") + (mp && !mision ? " ov-hot" : ""); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
-  if (!mision) { ov.style.background = c.bg; ov.style.color = c.fg; }
-  const btnLine = `background:transparent;color:${fg};border:2px solid ${fg}`;
-  const mePaso = mp ? `<button class="btn rl-mepaso" data-r="mepaso" style="${btnLine}">${S.sobrio ? "Me paso → tomo agua 💧" : "Me paso → tomo shot 🥃"}</button>` : "";
-  const otra = `<button class="btn" data-r="otra" style="${btnLine};opacity:.85">Girar otra vez</button>`;
-  let cuerpo, botones;
+  const ov = document.createElement("div"); ov.className = "ov ov-mision"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+  const shot = conShot ? `<button class="btn rl-b2 rl-mepaso" data-r="mepaso">${S.sobrio ? "Agua" : "Shot"}</button>` : "";
+  const otra = `<button class="btn rl-b2" data-r="otra">Girar otra vez</button>`;
+  let centro, botones;
   if (pickup) {
-    cuerpo = `<div class="rl-regla">${esc(titulo)}</div><div class="big rl-linea" id="rlLinea">${esc(lineaNueva())}</div>`;
-    botones = `<div class="row2">
-        <button class="btn" data-r="si" style="background:${bg};color:${acento}">✅ Me dio su número</button>
-        <button class="btn" data-r="no" style="${btnLine}">❌ Me rechazó</button>
-      </div>
-      <button class="btn" data-r="linea" id="rlOtraLinea" style="${btnLine}">Otra línea</button>${mePaso}`;
+    const linea = lineaNueva();
+    centro = `<div class="rl-regla">${esc(titulo)}</div><div class="big rl-linea${tamTexto(linea)}" id="rlLinea">${esc(linea)}</div>`;
+    botones = `<button class="btn rl-b" data-r="si">Me dio su número</button><button class="btn rl-b2" data-r="no">Me rechazó</button>
+      <button class="btn rl-b2" data-r="linea" id="rlOtraLinea">Otra línea</button>${shot}`;
   } else {
-    cuerpo = `${c.emoji ? `<div class="rl-emoji" aria-hidden="true">${esc(c.emoji)}</div>` : ""}<div class="big${titulo.length > 34 ? " largo" : ""}">${esc(titulo)}</div>
-      ${c.segundos ? `<div class="cuenta" id="cta">${c.segundos}</div>` : ""}`;
-    const prim = c.foto ? "Tomar foto 📸" : mision ? `¡Misión cumplida! +${pts}` : mp ? `¡Lo hago! +${pts}` : `¡Hecho! +${pts}`;
-    botones = mp ? `<button class="btn" data-r="ok" style="background:${bg};color:${acento}">${esc(prim)}</button>${mePaso}${otra}`
-      : `<div class="row2"><button class="btn" data-r="paso" style="${btnLine}">Paso</button><button class="btn" data-r="ok" style="background:${fg};color:${bg}">${esc(prim)}</button></div>${otra}`;
+    centro = `<div class="big${tamTexto(titulo)}">${esc(titulo)}</div>${c.segundos ? `<div class="cuenta" id="cta">${c.segundos}</div>` : ""}`;
+    const prim = c.foto ? "Tomar foto" : mision ? "¡Misión cumplida!" : "¡Hecho!";
+    botones = `<button class="btn rl-b" data-r="ok">${esc(prim)}</button>${shot}${otra}`;
   }
-  ov.innerHTML = `${mision ? logoHTML() : ""}<div class="eti">${mision ? "Misión · Ruleta de Palma Blanca" : esc(((CATS[c.categoria] || {}).nombre || "Ruleta")) + (mp ? " · reto 🔥" : "")}</div>
-    ${cuerpo}
-    <div class="acc2" id="acc" ${c.segundos ? "hidden" : ""}>${botones}</div>
-    ${mision ? `<div class="rl-juego">Es un juego de Tequila Palma Blanca 🌴 · Solo +18</div>` : ""}`;
+  ov.innerHTML = pantallaReto({ eti: etiDe(c), ico: iconoDe(c), centro, botones, ocultarBotones: !!c.segundos });
   tm.appendChild(ov); lock(true);
   let t = null;
   if (c.segundos) {
@@ -714,17 +740,16 @@ function resultado(c) {
   const cerrar = () => { if (t) clearInterval(t); ov.remove(); lock(false); };
   ov.addEventListener("click", async e => {
     const b = e.target.closest("[data-r]"); if (!b) return; const r = b.dataset.r;
-    if (r === "paso") { cerrar(); passToast(); log("paso", c.id); return; }
     if (r === "cerrar") { cerrar(); return; }
     if (r === "mepaso") {
       cerrar(); vib([60, 40, 60]);
-      toast(S.sobrio ? "💧 Trago de agua y seguimos." : "🥃 ¡Salud! Te pasaste: shot para ti.");
+      toast(S.sobrio ? "Trago de agua y seguimos." : "¡Salud! Te tocó shot.");
       log("me_paso", c.id); return;
     }
     if (r === "otra") { cerrar(); if (!$("#rueda2")) go("ruleta"); setTimeout(girar, 220); return; }
     if (r === "linea") {
       if (lineaUsada) return; lineaUsada = true;
-      const el = ov.querySelector("#rlLinea"); el.textContent = lineaNueva(); el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap");
+      const el = ov.querySelector("#rlLinea"), nueva = lineaNueva(); el.textContent = nueva; el.className = "big rl-linea" + tamTexto(nueva); el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap");
       b.disabled = true; b.textContent = "Ya usaste tu otra línea"; vib(15); return;
     }
     if (r === "si") { log("pickup", "si"); cobrarRuleta(c.id, pts, "Pickup line"); pantallaFinal(ov, S.sobrio ? "¡Toda la mesa brinda!" : "¡TODA LA MESA TOMA!", "Te dio su número. ¡Salud por eso!", true); return; }
