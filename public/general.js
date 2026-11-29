@@ -40,7 +40,7 @@ setInterval(enviar, 30000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") enviar(); });
 
 /* ---------- Funciona sin señal: la app se guarda en el cel (sw.js) ---------- */
-if ("serviceWorker" in navigator && /(^|\.)palma-blanca-nfc\.netlify\.app$|\.github\.io$|(^|\.)tequilapalmablanca\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) {
+if ("serviceWorker" in navigator && !/(^|\.)(claude\.ai|claudeusercontent\.com)$/.test(location.hostname)&&/^https?:$/.test(location.protocol)) {
   window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
 }
 function avisoRed(txt) {
@@ -60,19 +60,8 @@ window.addEventListener("hashchange", seccion); seccion();
 const txt = s => { const e = document.querySelector(s); return e ? e.textContent.trim() : ""; };
 document.addEventListener("click", e => {
   const t = e.target; const c = sel => t.closest(sel);
-  if (c("#spinBtn") || c("#resAgain")) window.pbLog("drink_giro", "");
-  else if (c("#resRecipe") || (c("#machine") && !document.querySelector("#result")?.hidden)) window.pbLog("drink_receta", txt("#reel .dk-card b"));
-  else if (c("#dGrid [data-fav]")) window.pbLog("drink_favorito", c("[data-fav]").dataset.fav);
-  else if (c("#dGrid [data-dn]")) window.pbLog("drink_receta", c("[data-dn]").dataset.dn);
-  else if (c("#quizOpen")) window.pbLog("drink_quiz", "");
-  else if (c("#resShare") || c("#sShare") || c(".qz [data-qs]")) window.pbLog("drink_compartir", "");
-  else if (c("#btGo")) window.pbLog("drink_bartender", "");
-  else if (c("#jgOtro")) window.pbLog("juego_sorteo", "");
-  else if (c("#jgPlay")) window.pbLog("juego_jugar", txt("#jgH"));
-  else if (c("#jgMenu [data-gi]")) window.pbLog("juego_jugar", c("[data-gi]").textContent.trim());
-  else { const lp = c("[data-lp]"), bd = c("[data-bd]");
+  { const lp = c("[data-lp]");
     if (lp) { const m = lp.dataset.lp.match(/^startMode\('(\w+)'\)/); if (m) window.pbLog("peda_modo", m[1]); else if (/^endGame/.test(lp.dataset.lp)) window.pbLog("peda_fin", ""); else if (/^shareSummary/.test(lp.dataset.lp)) window.pbLog("peda_compartir", ""); }
-    if (bd) { const k = bd.dataset.bd; if (k === "express") window.pbLog("cita_inicio", ""); else if (k === "empezar") window.pbLog("bd_inicio", ""); else if (k === "compartir") window.pbLog("bd_compartir", ""); }
   }
 }, true);
 
@@ -135,13 +124,9 @@ avisoEdad();
 /* ---------- Estadísticas para el staff (#estadisticas) ---------- */
 const NOMBRES = {
   app_abrir: "Aperturas de la app", seccion: "Secciones abiertas", edad_ok: "Confirmaron +18", edad_menor: "Dijeron ser menores",
-  drink_giro: "Giros del drink del día", drink_receta: "Recetas abiertas", drink_personas: "Recetas para varias personas", drink_quiz: "Quiz «¿Qué drink eres?»",
-  drink_compartir: "Drinks compartidos", drink_favorito: "Favoritos", drink_bartender: "Modo bartender",
-  juego_sorteo: "Giros de «¿A ver qué te toca?»", juego_jugar: "Juegos iniciados",
   peda_modo: "Partidas de La Peda", peda_fin: "Partidas terminadas", peda_compartir: "Resúmenes compartidos",
-  bd_inicio: "Partidas de Cita a Ciegas (en pareja)", cita_inicio: "Partidas de Cupido en la Mesa (todos juegan)", bd_compartir: "Resultados de Cita a Ciegas / Cupido compartidos",
   apertura: "Modo Antro abierto", registro: "Entradas al Modo Antro", ruleta: "Giros de la ruleta del Antro", paso: "«Paso» en el Antro",
-  foto_muro: "Fotos subidas al muro", foto_borrada: "Fotos borradas", regalo: "Regalos ganados (ruleta)", regalo_reclamado: "Regalos reclamados",
+  foto_muro: "Fotos subidas al muro", foto_borrada: "Fotos borradas", me_paso: "«Me paso» en la ruleta", pickup: "Pickup lines (si = número, no = rechazo)",
   premio: "Premios del Antro canjeados", reto: "Retos hechos", mesa_vs_mesa: "Retos mesa vs mesa", botella: "Retos de la botella",
   trivia: "Trivias terminadas", modo_sobrio: "Cambios a sin alcohol", privacidad_abrir: "Aviso de privacidad abierto", terminos_abrir: "Términos y bases abiertos",
   certificado: "Certificados de bartender"
@@ -172,7 +157,7 @@ function estadisticas() {
       if (!filas.length) { res.innerHTML = "<p>Todavía no hay datos en este periodo.</p>"; return; }
       res.innerHTML = `<div class="pb-tot">${filas.map(([k, n]) => `<div><span>${esc(NOMBRES[k] || (k.startsWith("certificado:") ? "Certificados · " + k.slice(12) : k))}</span><b>${n}</b></div>`).join("")}</div>
         <h3>Por día</h3><div class="pb-dias">${Object.keys(porDia).sort().reverse().map(dia => { const c = porDia[dia], t = Object.entries(c).filter(([k]) => !k.includes(":")).reduce((a, [, b]) => a + b, 0); return `<div><span>${esc(dia)}</span><span>${t} eventos · ${c.app_abrir || 0} aperturas</span></div>`; }).join("")}</div>`;
-    } catch (err) { res.textContent = API ? "Desde este link no se pueden ver. Abre palma-blanca-nfc.netlify.app/#estadisticas" : "No se pudo conectar."; }
+    } catch (err) { res.textContent = API ? "Desde este link no se pueden ver. Abre palma-blanca-hot.netlify.app/#estadisticas" : "No se pudo conectar."; }
   };
 }
 window.addEventListener("hashchange", estadisticas); estadisticas();
@@ -190,7 +175,7 @@ nav.innerHTML = `<button type="button" class="pb-nav-atras">‹ Atrás</button>
 document.body.appendChild(nav);
 const $q = s => document.querySelector(s);
 const navSec = () => (location.hash || "").replace("#", "");
-const SECCIONES = ["drinks", "peda", "antro", "quien"];
+const SECCIONES = ["peda", "antro"];
 
 /* Historial interno */
 let pasos = 0, ignorar = false, regresando = false;
@@ -216,7 +201,6 @@ function unPaso(desdeHistorial) {
     if ($q(".sheet.on")) { $q("#sClose").click(); return true; }
     const s = navSec();
     if (s === "peda") { const a = $q("#lp .screen.active"); if (a && a.id !== "intro" && typeof window.lpAtras === "function") { window.lpAtras(); return true; } }
-    if (s === "quien") { const b = $q("#jgBack"); if (b && !b.hasAttribute("data-go")) { b.click(); return true; } }
     if (s === "antro") { const b = [...document.querySelectorAll(".atras-antro")].find(e => e.offsetParent); if (b) { b.click(); return true; } }
     if (desdeHistorial) return false;
     irInicio(); return true;
@@ -243,12 +227,12 @@ function pintar() {
   const ver = SECCIONES.includes(s) && !story && !bt;
   nav.hidden = !ver; document.body.classList.toggle("pb-navon", ver);
   if (!ver) return;
-  let claro = s === "drinks";
+  let claro = false;
   if (document.querySelector(".pb-modal") || $q(".sheet.on")) claro = false;
   if ($q(".qz:not([hidden])")) claro = true;
   nav.classList.toggle("pb-nav-claro", claro);
   const a = s === "peda" && $q("#lp .screen.active");
-  nav.classList.toggle("pb-nav-juego", !!(a && /^(game|bdgame)$/.test(a.id)));
+  nav.classList.toggle("pb-nav-juego", !!(a && /^game$/.test(a.id)));
 }
 let pend = false;
 const programar = () => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; pintar(); }); };

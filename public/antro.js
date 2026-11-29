@@ -1,16 +1,15 @@
 /* =====================================================================
    PALMA BLANCA · MODO ANTRO
-   Selfie de entrada, ruleta con casilla especial y el muro de
-   fotos (se borran solas a las 24 h). Las casillas están en antro-data.js.
+   Selfie de entrada, ruleta y el muro de fotos (se borran solas
+   a las 24 h). Ruleta: data/ruleta.js · pickup lines: data/pickup-lines.js.
    La app llama a window.__antroExt(...) al abrir el Modo Antro.
    ===================================================================== */
 window.__antroExt = function (T) {
 "use strict";
 const { S, save, sumar, log, toast, go, VIEWS, nav, cabecera, pie, app, CONFIG, ASSET, esc, emph, rival, flush } = T;
 const $ = s => document.querySelector(s);
-const AD = window.ANTRO_DATA || { casillas: [] };
-/* En Netlify (o en pruebas locales) el muro está en el mismo sitio; desde el link de claude.ai se llama a Netlify. */
-const BASE = /(^|\.)palma-blanca-nfc\.netlify\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) ? "" : "https://palma-blanca-nfc.netlify.app";
+const RD = window.RULETA || { opciones: [] };   /* opciones de la ruleta: data/ruleta.js */
+const BASE = window.PB_API_BASE || "";   /* lo define index.html: siempre el mismo sitio (versión hot) */
 const API = BASE + "/api/fotos";
 const DAY = 864e5;
 const tm = $("#tm");
@@ -399,249 +398,274 @@ VIEWS.registro = () => {
 };
 
 /* =====================================================================
-   RULETA
+   RULETA · opciones en data/ruleta.js, pickup lines en data/pickup-lines.js
+   Antes de cada giro se escogen N opciones (con mínimos por categoría),
+   se barajean en pantalla y luego gira. La opción que salió no vuelve
+   a salir en el giro siguiente.
    ===================================================================== */
-const COL = { oro: { bg: "#c9a46a", fg: "#0f1d3a" }, azul: { bg: "#2f5bd3", fg: "#f6f2e8" }, papel: { bg: "#efe8d8", fg: "#0f1d3a" }, naranja: { bg: "#D9582F", fg: "#f6f2e8" }, noche: { bg: "#0b1630", fg: "#c9a46a" } };
-function variante(c) {
-  if (!S.sobrio) return Object.assign({}, c);
-  if (c.sinAlcohol) return Object.assign({}, c, c.sinAlcohol, { alcohol: false });
-  return Object.assign({}, c, c.alcohol ? { _bloq: true } : {});
+const COL = {
+  oro: { bg: "#c9a46a", fg: "#2a0610" }, rojo: { bg: "#b3122e", fg: "#fff1e0" }, coral: { bg: "#e2364b", fg: "#fff6ec" },
+  vino: { bg: "#4e0919", fg: "#f2c97a" }, noche: { bg: "#0b1630", fg: "#f2c97a" }, papel: { bg: "#f6e7d6", fg: "#7a0d22" }
+};
+/* Colores por posición, para que dos rebanadas vecinas nunca sean iguales */
+const PALETA = ["rojo", "oro", "vino", "papel", "coral", "noche", "rojo", "oro", "vino", "papel"];
+const CATS = RD.categorias || {};
+const MINIMOS = RD.minimos || {};
+const ME_PASO = new Set(RD.conMePaso || ["besos", "contacto", "atrevidas", "extranos", "misiones"]);
+const ESPACIOS = Math.max(2, Math.min(12, Number(RD.espacios) || 8));
+const slug = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
+const OPC = (RD.opciones || []).filter(o => o && o.texto).map((o, i) => ({
+  id: o.id || ("o" + i + "-" + slug(o.ruleta || o.texto).slice(0, 24)),
+  emoji: o.emoji || "", corto: o.ruleta || o.texto, texto: o.texto,
+  categoria: String(o.categoria || "shots"), peso: o.peso == null ? 1 : Math.max(0, Number(o.peso) || 0),
+  variantes: Array.isArray(o.variantes) ? o.variantes.filter(t => typeof t === "string" && t.trim()) : null,
+  segundos: Number(o.segundos) || 0, foto: !!o.foto, tipo: o.tipo || "", sinAlcohol: o.sinAlcohol || "", puntos: Number(o.puntos) || 0
+}));
+const LINEAS = (window.PICKUP_LINES || []).filter(t => typeof t === "string" && t.trim());
+const mezclar = a => { for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
+
+/* «Hoy no tomo»: los shots se vuelven agua */
+function aAgua(t) {
+  return String(t)
+    .replace(/un shot de Palma Blanca/gi, "un drink sin alcohol")
+    .replace(/doble shot/gi, "doble trago de agua")
+    .replace(/\bshots\b/gi, "tragos de agua")
+    .replace(/\bshot\b/gi, "trago de agua")
+    .replace(/\b(toman|toma|tomas|tomo)(?=[\s.,!?)]*$)/gi, "$1 agua")
+    .replace(/🥃/g, "💧");
 }
-function rebanadas() {
-  const cs = (AD.casillas || []).filter(c => c && c.id).map(c => Object.assign(variante(c), COL[c.color] || COL.papel));
-  const R = AD.ronda && AD.ronda.id ? Object.assign(variante(AD.ronda), { especial: true }) : null;
-  const g = R ? Math.min(20, Math.max(1, Number(AD.ronda.grados) || 4)) : 0;
-  const n = cs.length || 1, each = (360 - g) / n, pos = Math.floor(n / 2) - 1;
-  const sl = []; let a = 0;
-  cs.forEach((c, i) => { sl.push({ c, a0: a, a1: a + each }); a += each; if (R && i === pos) { sl.push({ c: R, a0: a, a1: a + g }); a += g; } });
-  return sl;
+const conAgua = (c, t) => S.sobrio ? (c.sinAlcohol || aAgua(t)) : t;
+const puntosDe = c => c.puntos || Number((CATS[c.categoria] || {}).puntos) || 10;
+const conMePaso = c => ME_PASO.has(c.categoria);
+
+/* Escoge n opciones al azar según su peso, sin repetir y sin las de «fuera» */
+function tomar(lista, n, fuera) {
+  const out = []; const pool = lista.filter(o => !fuera.has(o.id) && o.peso > 0);
+  while (out.length < n && pool.length) {
+    const tot = pool.reduce((t, o) => t + o.peso, 0); let r = Math.random() * tot, k = 0;
+    for (; k < pool.length - 1; k++) { r -= pool[k].peso; if (r < 0) break; }
+    const o = pool.splice(k, 1)[0]; out.push(o); fuera.add(o.id);
+  }
+  return out;
 }
-function enfriando() {
-  const min = Number(AD.minutosEntreShots ?? CONFIG.minutosEntreShots ?? 15);
-  return !S.sobrio && S.ultimoShot && (Date.now() - S.ultimoShot) < min * 60000;
+/* Cuántas vecinas tienen la misma categoría (la ruleta es circular) */
+const choques = a => a.reduce((n, o, i) => n + (o.categoria === a[(i + 1) % a.length].categoria ? 1 : 0), 0);
+let ultimaId = S.ruletaUltima || null;
+function armarRuleta() {
+  const fuera = new Set(ultimaId ? [ultimaId] : []);
+  let el = [];
+  Object.keys(MINIMOS).forEach(cat => { el = el.concat(tomar(OPC.filter(o => o.categoria === cat), Number(MINIMOS[cat]) || 0, fuera)); });
+  el = el.concat(tomar(OPC, ESPACIOS - el.length, fuera));
+  /* Acomoda para que no queden juntas dos de la misma categoría (si se puede) */
+  let mejor = mezclar(el.slice());
+  for (let i = 0; i < 40 && choques(mejor) > 0; i++) { const p = mezclar(el.slice()); if (choques(p) < choques(mejor)) mejor = p; }
+  return rebanadas(mejor);
+}
+function rebanadas(lista) {
+  const n = lista.length || 1, each = 360 / n;
+  return lista.map((o, i) => ({ c: Object.assign({}, o, COL[PALETA[i % PALETA.length]]), a0: i * each, a1: (i + 1) * each }));
 }
 function elegir(sl) {
-  const frio = enfriando();
-  const vale = s => !s.c._bloq && !(frio && s.c.alcohol);
-  const esp = sl.find(s => s.c.especial);
-  const p = Math.max(0, Math.min(1, Number(AD.ronda && AD.ronda.probabilidad) || 0));
-  if (esp && !esp.c._bloq && Math.random() < p) {
-    // Recién tomó un shot: la casilla dorada se respeta (1 de cada 100) pero en su versión sin alcohol.
-    if (!(frio && esp.c.alcohol)) return esp;
-    if (AD.ronda.sinAlcohol) return { ...esp, c: Object.assign({}, esp.c, AD.ronda.sinAlcohol, { alcohol: false }) };
-  }
-  let pool = sl.filter(s => !s.c.especial && vale(s));
-  if (!pool.length) pool = sl.filter(s => !s.c.especial);
-  const peso = s => s.c.peso == null ? 1 : Math.max(0, Number(s.c.peso) || 0);
-  const tot = pool.reduce((t, s) => t + peso(s), 0);
-  if (tot <= 0) return pool[Math.floor(Math.random() * pool.length)];
+  const peso = s => Math.max(0, s.c.peso);
+  const tot = sl.reduce((t, s) => t + peso(s), 0);
+  if (tot <= 0) return sl[Math.floor(Math.random() * sl.length)];
   let r = Math.random() * tot;
-  for (const s of pool) { r -= peso(s); if (r < 0) return s; }
-  return pool[pool.length - 1];
+  for (const s of sl) { r -= peso(s); if (r < 0) return s; }
+  return sl[sl.length - 1];
 }
 const P = (r, a) => [160 + r * Math.sin(a * Math.PI / 180), 160 - r * Math.cos(a * Math.PI / 180)];
-function ruedaSVG(sl) {
+function contenidoRueda(sl) {
   const r = 152; let p = "";
   sl.forEach(s => {
     const [x0, y0] = P(r, s.a0), [x1, y1] = P(r, s.a1), mid = (s.a0 + s.a1) / 2;
-    if (s.c.especial) {
-      p += `<path d="M160 160 L${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="url(#oroG)" stroke="#0f1d3a" stroke-width="1.6" class="rl-oro"/>`;
-      const [sx, sy] = P(r - 10, mid); p += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.6" fill="#fff8dc"/>`;
-      return;
-    }
-    p += `<path d="M160 160 L${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${s.c.bg}" stroke="#0f1d3a" stroke-width="2"/>`;
-    const lbl = String(s.c.corto || s.c.titulo || "").toUpperCase(), fs = lbl.length > 13 ? 11.5 : lbl.length > 10 ? 13 : 15;
-    p += `<text x="${160 + 90}" y="${160 + fs * 0.36}" text-anchor="middle" transform="rotate(${(mid - 90).toFixed(2)} 160 160)" fill="${s.c.fg}" style="font:800 ${fs}px 'Barlow Condensed',sans-serif;letter-spacing:.02em">${esc(lbl)}</text>`;
+    p += `<path d="M160 160 L${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${s.c.bg}" stroke="#2a0610" stroke-width="2"/>`;
+    const lbl = String(S.sobrio ? aAgua(s.c.corto) : s.c.corto).toUpperCase(), fs = lbl.length > 12 ? 11.5 : lbl.length > 9 ? 13.5 : 15.5;
+    const giro = `rotate(${(mid - 90).toFixed(2)} 160 160)`;
+    if (s.c.emoji) p += `<text x="${160 + 133}" y="${160 + 6}" text-anchor="middle" transform="${giro}" style="font-size:${[...s.c.emoji].length > 2 ? 10 : 16}px">${esc(s.c.emoji)}</text>`;
+    p += `<text x="${160 + 76}" y="${160 + fs * 0.36}" text-anchor="middle" transform="${giro}" fill="${s.c.fg}" style="font:800 ${fs}px 'Barlow Condensed',sans-serif;letter-spacing:.02em">${esc(lbl)}</text>`;
   });
+  return p + `<circle cx="160" cy="160" r="${r}" fill="none" stroke="#f2c97a" stroke-width="5"/>`;
+}
+function ruedaSVG(sl) {
   return `<svg viewBox="0 0 320 320" role="img" aria-label="Ruleta de retos" id="rsvg2">
-    <defs><linearGradient id="oroG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset=".4" stop-color="#f2c654"/><stop offset="1" stop-color="#a8761f"/></linearGradient></defs>
-    <g id="rueda2" style="transform:rotate(${rot}deg)">${p}<circle cx="160" cy="160" r="${r}" fill="none" stroke="#f6f2e8" stroke-width="5"/></g>
-    <circle cx="160" cy="160" r="32" fill="#0f1d3a" stroke="#c9a46a" stroke-width="3"/>
+    <g id="rueda2" style="transform:rotate(${rot}deg)">${contenidoRueda(sl)}</g>
+    <circle cx="160" cy="160" r="32" fill="#4e0919" stroke="#f2c97a" stroke-width="3"/>
     <image href="${ASSET.palm}" x="138" y="136" width="44" height="46" preserveAspectRatio="xMidYMid meet"/></svg>`;
 }
 let rot = 0, girando = false, rafId = 0, SL = null;
+/* Para revisar la ruleta en pruebas */
+window.__ruletaPrueba = { armar: () => armarRuleta().map(s => s.c), opciones: OPC, minimos: MINIMOS, espacios: ESPACIOS, setUltima: id => { ultimaId = id; }, historial: [] };
 VIEWS.ruleta = () => {
   nav("ruleta"); cancelAnimationFrame(rafId); girando = false;
-  SL = rebanadas();
-  const frio = enfriando();
+  if (!SL) SL = armarRuleta();
   app.innerHTML = `${cabecera()}
-    <h1 class="h-lg">La ruleta</h1>
-    <p style="margin-top:8px;font-size:14.5px;color:var(--muted);line-height:1.5">Gira y haz lo que salga. La casilla dorada es un regalo: sale 1 de cada 100 giros.</p>
-    ${regalosPendientes()}
-    <div class="rl-wrap">
-      <svg class="rl-flecha" id="flecha" viewBox="0 0 36 44" aria-hidden="true"><path d="M3 3 H33 L18 41 Z" fill="#f6f2e8" stroke="#0f1d3a" stroke-width="3" stroke-linejoin="round"/></svg>
+    <h1 class="h-lg rl-titulo">Ruleta</h1>
+    <p style="margin-top:8px;font-size:14.5px;color:var(--muted);line-height:1.5">Shots, besos, retos y misiones. En cada giro se barajean ${ESPACIOS} retos nuevos: gira y haz lo que salga.</p>
+    <div class="rl-wrap rl-hot" id="rlWrap">
+      <svg class="rl-flecha" id="flecha" viewBox="0 0 36 44" aria-hidden="true"><path d="M3 3 H33 L18 41 Z" fill="#f2c97a" stroke="#2a0610" stroke-width="3" stroke-linejoin="round"/></svg>
       ${ruedaSVG(SL)}
     </div>
-    <button class="btn btn-gold" id="girar">Girar</button>
-    <p class="small" style="text-align:center;margin-top:12px">${S.sobrio ? "Modo sin alcohol: los shots se cambian por agua o brindis." : frio ? "Ya te tocó un shot hace poco: por ahora la ruleta solo cae en casillas sin alcohol." : "En cualquier reto puedes decir «Paso». Nadie está obligado a tomar."}</p>
+    <button class="btn btn-gold rl-girar" id="girar">Girar 🔥</button>
+    <p class="small" style="text-align:center;margin-top:12px">${S.sobrio ? "Modo sin alcohol: los shots se cambian por agua." : "¿No quieres hacer un reto? Dale a «Me paso» y te tomas un shot. Aquí nadie hace nada que no quiera."}</p>
     <p class="legal-antro" style="text-align:center">Solo mayores de 18 años. Disfruta con responsabilidad.</p>`;
   $("#girar").onclick = girar; $("#rsvg2").onclick = girar;
-  app.querySelectorAll("[data-rg]").forEach(b => b.onclick = () => { const r = (S.regalos || []).find(x => x.id === b.dataset.rg); if (r) verRegalo(r, false); });
 };
+/* Barajeo: las rebanadas cambian varias veces antes de quedar las nuevas */
+function barajear(listo) {
+  const g = $("#rueda2"), w = $("#rlWrap"); if (!g) { listo(); return; }
+  if (w) w.classList.add("barajeo");
+  const pasos = reduce() ? 2 : 8; let i = 0;
+  const t = setInterval(() => {
+    if (!$("#rueda2")) { clearInterval(t); return; }
+    if (i < pasos - 1) {
+      g.innerHTML = contenidoRueda(rebanadas(mezclar(OPC.slice()).slice(0, ESPACIOS)));
+      tone(900 + i * 90, 0.05, "triangle", 0.05); vib(6);
+    } else {
+      clearInterval(t); SL = armarRuleta(); g.innerHTML = contenidoRueda(SL);
+      tone(1500, 0.09, "triangle", 0.08);
+      if (w) w.classList.remove("barajeo");
+      setTimeout(listo, reduce() ? 50 : 260);
+    }
+    i++;
+  }, 85);
+}
 function girar() {
   if (girando) return; girando = true; actx();
-  const sl = SL || rebanadas(), s = elegir(sl);
-  const span = s.a1 - s.a0, theta = s.a0 + span / 2 + (Math.random() - 0.5) * span * (s.c.especial ? 0.4 : 0.7);
-  const from = rot, to = from + 360 * (reduce() ? 1 : 6) + (((-theta - from) % 360) + 360) % 360;
-  const dur = reduce() ? 700 : 5600, t0 = performance.now();
-  const g = $("#rueda2"), fl = $("#flecha"), b = $("#girar");
-  if (b) { b.disabled = true; b.textContent = "Girando…"; }
-  vib(25);
-  let last = -1, lastTick = 0;
-  const step = now => {
-    const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 4);
-    rot = from + (to - from) * e;
-    if (g) g.style.transform = `rotate(${rot}deg)`;
-    const th = ((-rot % 360) + 360) % 360, idx = sl.findIndex(x => th >= x.a0 && th < x.a1);
-    if (idx !== last) { last = idx; if (now - lastTick > 38) { lastTick = now; tone(1800, 0.02, "square", 0.035); if (fl && !reduce()) { fl.classList.remove("tic"); void fl.getBoundingClientRect(); fl.classList.add("tic"); } if (t > 0.8) vib(4); } }
-    if (t < 1 && $("#rueda2") === g) { rafId = requestAnimationFrame(step); return; }
-    girando = false; rot = to % 360;
-    if ($("#rueda2") !== g) return;            // salió de la pantalla a media vuelta
-    if (b) { b.disabled = false; b.textContent = "Girar"; }
-    vib(s.c.especial ? [500, 120, 500, 120, 900] : [70, 40, 160]);
-    tone(660, .14, "triangle", .12); tone(990, .22, "triangle", .1, .09);
-    resultado(s.c);
-  };
-  rafId = requestAnimationFrame(step);
+  const b0 = $("#girar"); if (b0) { b0.disabled = true; b0.textContent = "Barajeando…"; }
+  barajear(() => {
+    const g = $("#rueda2"), fl = $("#flecha"), b = $("#girar");
+    if (!g) { girando = false; return; }
+    const sl = SL, s = elegir(sl);
+    window.__ruletaPrueba.historial.push({ ruleta: sl.map(x => x.c.id), categorias: sl.map(x => x.c.categoria), salio: s.c.id, anterior: ultimaId });
+    if (window.__ruletaPrueba.historial.length > 200) window.__ruletaPrueba.historial.shift();
+    const span = s.a1 - s.a0, theta = s.a0 + span / 2 + (Math.random() - 0.5) * span * 0.7;
+    const from = rot, to = from + 360 * (reduce() ? 1 : 6) + (((-theta - from) % 360) + 360) % 360;
+    const dur = reduce() ? 700 : 4000, t0 = performance.now();
+    if (b) { b.disabled = true; b.textContent = "Girando…"; }
+    vib(25);
+    let last = -1, lastTick = 0;
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 4);
+      rot = from + (to - from) * e;
+      g.style.transform = `rotate(${rot}deg)`;
+      const th = ((-rot % 360) + 360) % 360, idx = sl.findIndex(x => th >= x.a0 && th < x.a1);
+      if (idx !== last) { last = idx; if (now - lastTick > 38) { lastTick = now; tone(1800, 0.02, "square", 0.035); if (fl && !reduce()) { fl.classList.remove("tic"); void fl.getBoundingClientRect(); fl.classList.add("tic"); } if (t > 0.8) vib(4); } }
+      if (t < 1 && $("#rueda2") === g) { rafId = requestAnimationFrame(step); return; }
+      girando = false; rot = to % 360;
+      if ($("#rueda2") !== g) return;            // salió de la pantalla a media vuelta
+      if (b) { b.disabled = false; b.textContent = "Girar 🔥"; }
+      ultimaId = s.c.id; S.ruletaUltima = ultimaId; save();
+      const mision = s.c.categoria === "misiones";
+      vib(mision ? [200, 80, 200, 80, 400] : [70, 40, 160]);
+      tone(660, .14, "triangle", .12); tone(990, .22, "triangle", .1, .09);
+      resultado(s.c);
+    };
+    rafId = requestAnimationFrame(step);
+  });
 }
 function celebrar() {
   const fx = document.createElement("div"); fx.className = "oro-flash"; tm.appendChild(fx); setTimeout(() => fx.remove(), 1400);
   [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .35, "triangle", .12, i * .09));
   if (reduce()) return;
-  const cols = ["#fff3c4", "#c9a46a", "#e4c27a", "#f6f2e8", "#2f5bd3", "#8f6d3a"];
+  const cols = ["#fff3c4", "#c9a46a", "#e4c27a", "#f6f2e8", "#e2364b", "#b3122e"];
   for (let i = 0; i < 90; i++) {
     const e = document.createElement("i"); e.className = "conf2";
     e.style.cssText = `left:${Math.random() * 100}vw;background:${cols[i % cols.length]};--dx:${(Math.random() - .5) * 160}px;--r:${Math.random() * 900 - 450}deg;animation-duration:${1.8 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s`;
     tm.appendChild(e); setTimeout(() => e.remove(), 4200);
   }
 }
-/* =====================================================================
-   REGALO de la casilla dorada: ticket con fecha, hora y folio para el mesero
-   ===================================================================== */
-const MESL = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-const fechaTicket = d => `${d.getDate()} ${MESL[d.getMonth()]} ${d.getFullYear()}`;
-const horaTicket = (d, seg) => d.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit", second: seg ? "2-digit" : undefined, hour12: true });
-function regalosPendientes() {
-  const p = (S.regalos || []).filter(r => r.verificado && !r.reclamado && Date.now() - r.ts < DAY);
-  return p.map(r => `<button type="button" class="regalo-pend" data-rg="${esc(r.id)}">🎁 <span><b>${esc(r.titulo)}</b>Por reclamar · ${esc(fechaTicket(new Date(r.ts)))}, ${esc(horaTicket(new Date(r.ts)))} · Ver ticket</span></button>`).join("");
-}
-/* El servidor crea el folio con su propia fecha y hora, y lleva el registro de lo reclamado.
-   Un regalo por cel cada 12 horas. */
-async function nuevoRegalo(c) {
-  const base = { titulo: c.titulo, texto: c.texto, conAlcohol: !!c.alcohol, reclamado: false };
-  try {
-    const r = await fetch(BASE + "/api/regalo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ dispositivo: S.device, tipo: c.alcohol ? "shot" : "sinalcohol" }) });
-    const d = await r.json();
-    if (d.limitado) return Object.assign(base, { id: d.folio || "", ts: d.ts || Date.now(), limitado: true, verificado: !!d.folio });
-    if (!r.ok || !d.folio) throw 0;
-    const reg = Object.assign(base, { id: d.folio, ts: d.ts, verificado: true });
-    S.regalos = (S.regalos || []).filter(x => Date.now() - x.ts < 7 * DAY).concat(reg); save();
-    log("regalo", reg.id + (reg.conAlcohol ? " shot" : " sin alcohol"));
-    return reg;
-  } catch (e) {
-    return Object.assign(base, { id: "", ts: Date.now(), verificado: false });
-  }
-}
-async function estadoRegalo(folio) { try { const r = await fetch(BASE + "/api/regalo?folio=" + encodeURIComponent(folio), { cache: "no-store" }); return await r.json(); } catch (e) { return null; } }
-function verRegalo(r, nuevo) {
-  const d = new Date(r.ts);
-  const ov = document.createElement("div"); ov.className = "ov ov-oro"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
-  const sinRegistro = !r.verificado;
-  ov.innerHTML = `<div class="eti">${nuevo ? "Casilla dorada · ¡Regalo!" : "Tu regalo"}</div>
-    <div class="big">${esc(r.limitado ? "Ya tienes tu regalo de esta noche" : r.titulo)}</div>
-    <div class="ins">${esc(r.limitado ? "Es un regalo por persona cada noche. Si aún no lo reclamas, enséñale este ticket a tu mesero." : sinRegistro ? "No pudimos registrar tu regalo. Para reclamarlo, abre la app completa en palma-blanca-nfc.netlify.app y vuelve a intentarlo." : r.texto)}</div>
-    ${r.id ? `<div class="regalo-ticket">
-      <div class="rt-fila"><div><small>Fecha</small><b>${esc(fechaTicket(d))}</b></div><div><small>Hora</small><b>${esc(horaTicket(d, true))}</b></div></div>
-      <div class="rt-folio"><small>Folio</small><b>${esc(r.id)}</b></div>
-      <div class="rt-estado" id="rgEstado">${r.reclamado ? "Ya reclamado" : "Revisando…"}</div>
-      <div class="rt-ahora">Hora actual en este cel: <span id="rgAhora">${esc(horaTicket(new Date(), true))}</span></div>
-    </div>` : ""}
-    <div class="acc2">
-      ${r.id && !r.reclamado ? `<button class="btn" data-g="ok" style="background:#0f1d3a;color:#f3dc9e">Ya me lo dieron</button>` : ""}
-      <div class="row2"><button class="btn" data-g="x" style="background:transparent;color:#0f1d3a;border:2px solid #0f1d3a">Cerrar</button><button class="btn" data-g="otra" style="background:transparent;color:#0f1d3a;border:2px solid #0f1d3a">Girar otra vez</button></div>
-    </div>`;
-  tm.appendChild(ov); lock(true);
-  const reloj = setInterval(() => { const el = ov.querySelector("#rgAhora"); if (!el) { clearInterval(reloj); return; } el.textContent = horaTicket(new Date(), true); }, 1000);
-  if (r.id) estadoRegalo(r.id).then(e => {
-    const el = ov.querySelector("#rgEstado"); if (!el) return;
-    if (!e) { el.textContent = "⚠️ Sin conexión: no se pudo verificar"; return; }
-    if (!e.valido) { el.textContent = "✗ Folio no válido"; return; }
-    if (e.reclamado) { el.textContent = "Ya reclamado · " + horaTicket(new Date(e.reclamadoTs)); r.reclamado = true; save(); const b = ov.querySelector("[data-g=ok]"); if (b) b.remove(); return; }
-    el.textContent = "✓ Verificado · sin reclamar";
-  });
-  const cerrar = () => { clearInterval(reloj); ov.remove(); lock(false); if ($("#rueda2")) VIEWS.ruleta(); };
-  ov.addEventListener("click", async e => {
-    const b = e.target.closest("[data-g]"); if (!b) return; const g = b.dataset.g;
-    if (g === "ok") {
-      const si = await avisar("¿El mesero ya te dio tu regalo? Al confirmar, el folio queda como reclamado.", "Sí, ya me lo dio", "Todavía no");
-      if (!si) return;
-      try { await fetch(BASE + "/api/regalo?folio=" + encodeURIComponent(r.id) + "&accion=reclamar", { method: "POST" }); } catch (err) {}
-      const guard = (S.regalos || []).find(x => x.id === r.id); if (guard) { guard.reclamado = true; guard.reclamadoTs = Date.now(); }
-      r.reclamado = true; save(); log("regalo_reclamado", r.id);
-      cerrar(); toast(r.conAlcohol ? "¡Salud! Disfrútalo con responsabilidad." : "¡Salud! Disfrútalo.");
-      return;
-    }
-    cerrar();
-    if (g === "otra") setTimeout(girar, 220);
-  });
-}
 
-/* Cada casilla de la ruleta suma puntos solo la primera vez. Las gomitas se ganan con retos
-   (cartas, mesa vs mesa y botella), no con giros. */
+/* Cada casilla de la ruleta suma puntos solo la primera vez. */
 function cobrarRuleta(id, pts, motivo) {
   S.ruletaHechos = S.ruletaHechos || [];
   if (S.ruletaHechos.includes(id)) { toast("Esa casilla ya te había salido: no suma puntos."); return; }
   S.ruletaHechos.push(id); sumar(pts, motivo);
 }
+/* Pickup line al azar, sin repetir la última */
+let ultimaLinea = null;
+function lineaNueva() {
+  if (!LINEAS.length) return "Agrega pickup lines en data/pickup-lines.js";
+  const op = LINEAS.length > 1 ? LINEAS.filter(l => l !== ultimaLinea) : LINEAS;
+  ultimaLinea = op[Math.floor(Math.random() * op.length)];
+  return ultimaLinea;
+}
+const logoHTML = () => ASSET.logo ? `<img class="rl-logo" src="${ASSET.logo}" alt="Tequila Palma Blanca">` : "";
+function pantallaFinal(ov, titulo, sub, fiesta) {
+  ov.classList.add("ov-final");
+  ov.innerHTML = `${logoHTML()}<div class="eti">Pickup line · resultado</div>
+    <div class="rl-emoji" aria-hidden="true">${fiesta ? "🎉" : (S.sobrio ? "💧" : "🥃")}</div>
+    <div class="big">${esc(titulo)}</div>${sub ? `<div class="ins">${esc(sub)}</div>` : ""}
+    <div class="acc2"><button class="btn" data-r="otra" style="background:#f2c97a;color:#2a0610">Girar otra vez</button>
+    <button class="btn" data-r="cerrar" style="background:transparent;color:#f6e7d6;border:2px solid #f6e7d6">Cerrar</button></div>`;
+  if (fiesta) celebrar(); vib(fiesta ? [300, 100, 300, 100, 600] : [200, 80, 200]);
+}
 function resultado(c) {
-  const esp = !!c.especial, esFoto = c.tipo === "foto", pts = Number(c.puntos) || 10;
-  if (c.alcohol) { S.ultimoShot = Date.now(); save(); }
+  const mision = c.categoria === "misiones", pickup = c.tipo === "pickup", mp = conMePaso(c), pts = puntosDe(c);
+  const titulo = conAgua(c, c.variantes && c.variantes.length ? c.variantes[Math.floor(Math.random() * c.variantes.length)] : c.texto);
   log("ruleta", c.id);
-  if (esp) {
-    celebrar();
-    nuevoRegalo(c).then(r => { if (r.verificado && !r.limitado) sumar(pts, "Regalo de la ruleta"); verRegalo(r, true); });
-    return;
-  }
-  const txt = emph(esc(c.texto || "")).replace("{R}", "<b>" + rival() + "</b>");
-  const fg = esp ? "#0f1d3a" : c.fg, bg = esp ? "" : c.bg;
-  const ov = document.createElement("div"); ov.className = "ov" + (esp ? " ov-oro" : ""); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
-  if (!esp) { ov.style.background = bg; ov.style.color = fg; }
-  const prim = esFoto ? "Tomar foto" : (esp ? "¡Salud! +" + pts : (c.id === "salvado" || c.id === "reversazo" ? "Cobrar +" + pts : "¡Hecho! +" + pts));
-  ov.innerHTML = `<div class="eti">${esp ? "Casilla dorada · 1 de cada 100" : "La ruleta"}</div>
-    <div class="big">${esc(c.titulo || "")}</div>
-    <div class="ins">${txt}</div>
-    ${c.segundos ? `<div class="cuenta" id="cta">${Number(c.segundos)}</div>` : ""}
-    <div class="acc2" id="acc" ${c.segundos ? "hidden" : ""}>
-      <div class="row2">
-        <button class="btn" data-r="paso" style="background:transparent;color:${fg};border:2px solid ${fg}">Paso</button>
-        <button class="btn" data-r="ok" style="background:${fg};color:${esp ? "#f3dc9e" : bg}">${esc(prim)}</button>
+  const fg = mision ? "#f6e7d6" : c.fg, bg = mision ? "#f2c97a" : c.bg, acento = mision ? "#2a0610" : bg;
+  const ov = document.createElement("div"); ov.className = "ov" + (mision ? " ov-mision" : "") + (mp && !mision ? " ov-hot" : ""); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+  if (!mision) { ov.style.background = c.bg; ov.style.color = c.fg; }
+  const btnLine = `background:transparent;color:${fg};border:2px solid ${fg}`;
+  const mePaso = mp ? `<button class="btn rl-mepaso" data-r="mepaso" style="${btnLine}">${S.sobrio ? "Me paso → tomo agua 💧" : "Me paso → tomo shot 🥃"}</button>` : "";
+  const otra = `<button class="btn" data-r="otra" style="${btnLine};opacity:.85">Girar otra vez</button>`;
+  let cuerpo, botones;
+  if (pickup) {
+    cuerpo = `<div class="rl-regla">${esc(titulo)}</div><div class="big rl-linea" id="rlLinea">${esc(lineaNueva())}</div>`;
+    botones = `<div class="row2">
+        <button class="btn" data-r="si" style="background:${bg};color:${acento}">✅ Me dio su número</button>
+        <button class="btn" data-r="no" style="${btnLine}">❌ Me rechazó</button>
       </div>
-      <button class="btn" data-r="otra" style="background:transparent;color:${fg};border:2px solid ${fg};opacity:.9">Girar otra vez</button>
-    </div>`;
+      <button class="btn" data-r="linea" id="rlOtraLinea" style="${btnLine}">Otra línea</button>${mePaso}`;
+  } else {
+    cuerpo = `${c.emoji ? `<div class="rl-emoji" aria-hidden="true">${esc(c.emoji)}</div>` : ""}<div class="big${titulo.length > 34 ? " largo" : ""}">${esc(titulo)}</div>
+      ${c.segundos ? `<div class="cuenta" id="cta">${c.segundos}</div>` : ""}`;
+    const prim = c.foto ? "Tomar foto 📸" : mision ? `¡Misión cumplida! +${pts}` : mp ? `¡Lo hago! +${pts}` : `¡Hecho! +${pts}`;
+    botones = mp ? `<button class="btn" data-r="ok" style="background:${bg};color:${acento}">${esc(prim)}</button>${mePaso}${otra}`
+      : `<div class="row2"><button class="btn" data-r="paso" style="${btnLine}">Paso</button><button class="btn" data-r="ok" style="background:${fg};color:${bg}">${esc(prim)}</button></div>${otra}`;
+  }
+  ov.innerHTML = `${mision ? logoHTML() : ""}<div class="eti">${mision ? "Misión · Ruleta de Palma Blanca" : esc(((CATS[c.categoria] || {}).nombre || "Ruleta")) + (mp ? " · reto 🔥" : "")}</div>
+    ${cuerpo}
+    <div class="acc2" id="acc" ${c.segundos ? "hidden" : ""}>${botones}</div>
+    ${mision ? `<div class="rl-juego">Es un juego de Tequila Palma Blanca 🌴 · Solo +18</div>` : ""}`;
   tm.appendChild(ov); lock(true);
   let t = null;
   if (c.segundos) {
-    let n = Number(c.segundos); const el = ov.querySelector("#cta");
+    let n = c.segundos; const el = ov.querySelector("#cta");
     tone(700, .1, "sine", .12);
     t = setInterval(() => {
       n--;
       if (n > 0) { el.textContent = n; vib(40); tone(700, .1, "sine", .12); }
-      else { clearInterval(t); el.textContent = c.fin || "¡YA!"; el.classList.add("fin"); vib(300); tone(1050, .3, "triangle", .14); ov.querySelector("#acc").hidden = false; }
+      else { clearInterval(t); el.textContent = S.sobrio ? "¡LISTO!" : "¡SALUD!"; el.classList.add("fin"); vib(300); tone(1050, .3, "triangle", .14); ov.querySelector("#acc").hidden = false; }
     }, 1000);
   }
+  let lineaUsada = false;
   const cerrar = () => { if (t) clearInterval(t); ov.remove(); lock(false); };
   ov.addEventListener("click", async e => {
     const b = e.target.closest("[data-r]"); if (!b) return; const r = b.dataset.r;
     if (r === "paso") { cerrar(); passToast(); log("paso", c.id); return; }
+    if (r === "cerrar") { cerrar(); return; }
+    if (r === "mepaso") {
+      cerrar(); vib([60, 40, 60]);
+      toast(S.sobrio ? "💧 Trago de agua y seguimos." : "🥃 ¡Salud! Te pasaste: shot para ti.");
+      log("me_paso", c.id); return;
+    }
     if (r === "otra") { cerrar(); if (!$("#rueda2")) go("ruleta"); setTimeout(girar, 220); return; }
+    if (r === "linea") {
+      if (lineaUsada) return; lineaUsada = true;
+      const el = ov.querySelector("#rlLinea"); el.textContent = lineaNueva(); el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap");
+      b.disabled = true; b.textContent = "Ya usaste tu otra línea"; vib(15); return;
+    }
+    if (r === "si") { log("pickup", "si"); cobrarRuleta(c.id, pts, "Pickup line"); pantallaFinal(ov, S.sobrio ? "¡Toda la mesa brinda!" : "¡TODA LA MESA TOMA!", "Te dio su número. ¡Salud por eso!", true); return; }
+    if (r === "no") { log("pickup", "no"); pantallaFinal(ov, S.sobrio ? "¡Te toca trago de agua!" : "¡Te toca shot!", "Te rechazó, pero lo intentaste. A la próxima.", false); return; }
     if (r === "ok") {
       cerrar();
-      if (esFoto) {
-        const res = await subirAlMuro("ruleta", c.titulo, "La ruleta · se sube al muro");
+      if (c.foto) {
+        const res = await subirAlMuro("ruleta", titulo, "Ruleta · se sube al muro");
         if (res && res.ok) cobrarRuleta(c.id, pts, "Foto en el muro");
         return;
       }
-      cobrarRuleta(c.id, pts, "Ruleta");
+      cobrarRuleta(c.id, pts, mision ? "Misión" : "Ruleta");
     }
   });
 }

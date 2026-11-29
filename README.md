@@ -1,23 +1,24 @@
-# Palma Blanca NFC
+# Palma Blanca HOT 🔥
 
-App web de Tequila Palma Blanca que se abre desde el NFC de las botellas.
-En vivo: https://palma-blanca-nfc.netlify.app
+Versión aparte de la app de Tequila Palma Blanca, con la ruleta hot.
+Es una copia de `palma-blanca-nfc`: la app normal NO se toca desde aquí.
+En vivo (cuando la publiques): https://palma-blanca-hot.netlify.app
 
 ## Secciones
-- **Drinks**: recetas, drink del día, quiz «¿Qué drink eres?», certificados de bartender y «Mis logros».
-- **La Peda**: juego de cartas (Pre, Peda, After, Mixta, Cupido en la Mesa y Cita a Ciegas).
-- **Modo Antro**: selfie, ruleta, retos, muro de fotos (se borran a las 24 h) y premios.
-- **¿A ver qué te toca?**: ruleta de 7 juegos de mesa.
+- **La Peda**: juego de cartas (Pre, Peda, After, Mixta y Hot).
+- **Modo Antro**: selfie, **ruleta** (8 espacios que se barajean en cada giro, misiones y pickup lines), retos, muro de fotos (se borran a las 24 h), trivia, la barra y gira la botella.
 - Estadísticas para el staff: `#estadisticas` (pide el PIN del staff).
+
+(Sin Drinks, «¿A ver qué te toca?» ni Blind Date, a diferencia de la app normal.)
 
 ## Dónde se edita cada cosa
 | Qué | Archivo |
 |---|---|
-| Recetas, quiz, estilos y casi toda la app | `public/index.html` |
-| Cartas de La Peda | `public/lapeda-data.js` |
-| Cartas de Cita a Ciegas / Cupido | `public/blinddate-data.js` |
-| Juegos de «¿A ver qué te toca?» | `public/juegos-data.js` |
-| Casillas de la ruleta del Modo Antro | `public/antro-data.js` |
+| **Opciones de la ruleta** (texto, emoji, categoría, peso, mínimos) | `public/data/ruleta.js` |
+| **Pickup lines** | `public/data/pickup-lines.js` |
+| Estilos y casi toda la app | `public/index.html` |
+| Código de la ruleta, selfie y muro | `public/antro.js` / `public/antro.css` |
+| Cartas de La Peda (incluye el modo Hot) | `public/lapeda-data.js` |
 | Aviso de privacidad, términos y bases de la rifa | `public/privacidad-data.js` |
 | Fotos y logos | `public/img/` (el nombre lleva una huella; si cambias una foto, cámbiale el nombre) |
 | Funciones del servidor (muro, premios, estadísticas) | `netlify/functions/` |
@@ -34,5 +35,6 @@ Para generar códigos de botellas premiadas: copia el secreto a `herramientas/.p
 
 **Antes de publicar cambios**, corre `node herramientas/actualizar-sw.mjs` para que la lista de archivos y la versión del `sw.js` se actualicen (si no, los celulares siguen usando la copia anterior hasta que vuelvan a tener señal).
 
-## Publicar
+## Publicar (sitio aparte)
+Este proyecto es un sitio de Netlify DISTINTO al de la app normal: su muro, premios y estadísticas son suyos.
 Netlify publica la carpeta `public/` y las funciones de `netlify/functions/` (ver `netlify.toml`).

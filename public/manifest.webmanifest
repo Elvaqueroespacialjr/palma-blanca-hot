@@ -1,7 +1,7 @@
 {
-  "name": "Palma Blanca",
-  "short_name": "Palma Blanca",
-  "description": "Recetas, juegos y Modo Antro de Tequila Palma Blanca. Solo mayores de 18 años.",
+  "name": "Palma Blanca HOT",
+  "short_name": "PB Hot",
+  "description": "La Peda y Modo Antro con la ruleta hot de Tequila Palma Blanca. Solo mayores de 18 años.",
   "lang": "es-MX",
   "start_url": "./",
   "scope": "./",

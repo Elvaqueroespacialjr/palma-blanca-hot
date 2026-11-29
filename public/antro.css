@@ -67,14 +67,30 @@
 #tm .tabs button{font-size:15px}
 @media (prefers-reduced-motion:reduce){#tm .rl-flecha.tic,#tm .aviso-c,#tm .spin{animation:none}}
 #tm .atras-antro{display:inline-flex;align-items:center;background:rgba(246,242,232,.1);border:0;color:var(--cream);border-radius:999px;padding:8px 14px;margin:0 0 14px;font:500 14px Montserrat,system-ui,sans-serif;cursor:pointer}
-#tm .regalo-ticket{margin-top:18px;background:rgba(255,255,255,.55);border:2px dashed #0f1d3a;border-radius:14px;padding:14px 16px;display:grid;gap:12px;color:#0f1d3a}
-#tm .regalo-ticket small{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
-#tm .regalo-ticket b{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;line-height:1.05;text-transform:uppercase}
-#tm .rt-fila{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#tm .rt-folio b{font-size:34px;letter-spacing:.06em}
-#tm .rt-ahora{font-size:13px;font-weight:600;opacity:.75}
-#tm .rt-ok{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;color:#a3301f}
-#tm .regalo-pend{display:flex;gap:12px;align-items:center;width:100%;margin-top:14px;text-align:left;background:linear-gradient(135deg,#fff3c4,#c9a46a);color:#0f1d3a;border:0;border-radius:12px;padding:12px 14px;font-size:22px;cursor:pointer}
-#tm .regalo-pend span{font:500 13px Montserrat,sans-serif;line-height:1.35}
-#tm .regalo-pend b{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:19px;text-transform:uppercase}
-#tm .rt-estado{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;text-transform:uppercase}
+
+
+/* ===== Ruleta: rojos y dorados ===== */
+#tm .rl-hot::before{content:"";position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(closest-side,rgba(226,54,75,.42),rgba(179,18,46,.18) 60%,transparent);z-index:0;pointer-events:none}
+#tm .rl-hot svg#rsvg2{position:relative;z-index:1;filter:drop-shadow(0 14px 28px rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(242,201,122,.25))}
+#tm .rl-girar{background:linear-gradient(135deg,#f2c97a,#c9a46a 45%,#b3122e 140%)}
+/* Barajeo antes de girar */
+#tm .rl-wrap.barajeo svg#rsvg2{animation:rlbaraja .17s ease-in-out infinite alternate}
+@keyframes rlbaraja{from{transform:scale(.97) rotate(-2deg)}to{transform:scale(1.03) rotate(2deg)}}
+/* Resultado */
+#tm .ov .rl-emoji{font-size:64px;line-height:1;margin-top:14px}
+#tm .ov .big.largo{font-size:clamp(34px,10vw,48px);line-height:.98}
+#tm .ov-hot .eti{letter-spacing:.1em}
+#tm .ov .rl-mepaso{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:21px;text-transform:uppercase;letter-spacing:.03em;border-style:dashed!important}
+/* Misiones: pantalla grande con el logo, para enseñársela a la otra persona */
+#tm .ov-mision,#tm .ov-final{background:radial-gradient(120% 70% at 50% 0%,#7a0d22 0,#4e0919 45%,#1a0610 100%);color:#f6e7d6;text-align:center;align-items:center}
+#tm .ov-mision .eti,#tm .ov-final .eti{color:#f2c97a;letter-spacing:.14em}
+#tm .ov-mision .big,#tm .ov-final .big{font-size:clamp(36px,11vw,56px);line-height:1;text-wrap:balance;max-width:460px}
+#tm .ov-mision .big.largo{font-size:clamp(30px,8.6vw,44px)}
+#tm .ov-mision .acc2,#tm .ov-final .acc2{width:100%;max-width:460px}
+#tm .ov .rl-logo{height:clamp(64px,14vh,104px);width:auto;margin:0 auto 14px;display:block;filter:drop-shadow(0 4px 14px rgba(0,0,0,.4))}
+#tm .ov .rl-juego{font-size:12.5px;letter-spacing:.06em;opacity:.75;margin-top:12px}
+#tm .ov .rl-regla{font-size:15px;line-height:1.45;font-weight:600;max-width:420px;margin-top:10px;opacity:.92}
+#tm .ov .rl-linea{font-family:'Barlow Condensed',sans-serif;text-transform:none;font-size:clamp(34px,10vw,50px);line-height:1.05;margin:auto 0;padding:18px 0;color:#fff3c4}
+#tm .ov .rl-linea.swap{animation:pop .3s ease-out}
+#tm .ov .acc2 .btn:disabled{opacity:.45}
+@media (prefers-reduced-motion:reduce){#tm .rl-wrap.barajeo svg#rsvg2{animation:none}}

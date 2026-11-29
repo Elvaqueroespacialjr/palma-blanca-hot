@@ -1,5 +1,5 @@
 /* =====================================================================
-   LA PEDA · Palma Blanca  —  Cartas de los modos Pre, Peda y After
+   LA PEDA · Palma Blanca  —  Cartas de los modos Pre, Peda, After y Hot
    ---------------------------------------------------------------------
    Para agregar una carta, copia una línea, cámbiale el texto y deja la
    coma al final. No se repite ninguna carta hasta que salgan todas.
@@ -143,5 +143,43 @@ window.LAPEDA_DATA = {
     "{j}, elige a alguien de la mesa y dile por qué es importante para ti.",
     "Todos los que ya tienen sueño toman agua y siguen jugando.",
     "{j} propone el plan para la próxima vez que se junten. La mesa vota si va."
+  ],
+
+  /* ---------- HOT: retos atrevidos (siempre se vale decir «paso» y tomar) ---------- */
+  hot: [
+    "{j}, dale un beso en el cachete a quien tú elijas o toma 1.",
+    "{j}, ¿a quién de la mesa besarías? Dilo o toma 2.",
+    "{j} y {j2}: 10 segundos de contacto visual. El primero que se ría toma 1.",
+    "{j}, susúrrale algo atrevido al oído a {j2} o toma 1.",
+    "{j}, dile a {j2} qué es lo que más te gusta de su físico o toma 1.",
+    "Todos los que tengan crush en esta mesa toman 1. Sin decir quién.",
+    "{j}, baila pegadito con {j2} durante una canción o toma 2.",
+    "{j}, elige a alguien para que se siente en tus piernas una ronda o toma 1.",
+    "{j}, cuenta tu peor beso o toma 2.",
+    "{j}, ¿quién de la mesa tiene los labios más bonitos? Dilo o toma 1.",
+    "Yo nunca he besado a alguien de esta mesa. Quien sí, toma 1.",
+    "Yo nunca he mandado un mensaje del que me arrepentí. Quien sí, toma 1.",
+    "{j}, abraza a {j2} por 10 segundos o toma 1.",
+    "{j}, enséñale a la mesa el último emoji que le mandaste a tu crush o toma 2.",
+    "Voten: ¿quién de la mesa liga más? Esa persona toma 1.",
+    "{j}, haz tu mejor cara de seductor/a. Si alguien se ríe, todos toman 1.",
+    "{j}, dale tu mejor línea para ligar a {j2}. Si {j2} sonríe, {j2} toma 1.",
+    "{j}, ¿beso o shot? Elige y cúmplelo con quien tú quieras.",
+    "{j} y {j2}: piedra, papel o tijera. El que gane elige: beso en el cachete o shot para el que perdió.",
+    "{j}, confiesa quién te parece más guapo/a de la mesa o toma 2.",
+    "{j}, tómale la mano a {j2} hasta tu próximo turno o toma 1.",
+    "Todos los solteros toman 1. Los que «están saliendo con alguien», toman 2.",
+    "{j}, cuenta en dónde fue tu beso más random o toma 2.",
+    "{j}, cambia de lugar y siéntate junto a quien te guste o toma 1.",
+    "{j}, ¿a quién de la mesa llevarías a una cita? Dilo o toma 2.",
+    "{j}, dale un masaje de hombros de 20 segundos a {j2} o toma 1.",
+    "{j}, imita cómo coqueteas. Si a la mesa no le convence, toma 1.",
+    "{j}, lee en voz alta el último mensaje que le mandaste a tu crush o toma 3.",
+    "{j} elige a dos personas de la mesa para que brinden con los brazos entrelazados.",
+    "Kiss or slap: {j} elige a alguien. Esa persona decide: beso en el cachete o palmadita en la mano. Si nadie se anima, los dos toman 1.",
+    "{j}, ¿qué es lo primero que te fijas en alguien? Contesta o toma 1.",
+    "{j}, dile un piropo a cada persona de la mesa. Si te trabas, toma 1.",
+    "{j}, ¿tu crush está en esta mesa? Sí o no. Si no contestas, toma 2.",
+    "Shot de la tensión: {j} elige con quién se lo toma, mirándose a los ojos."
   ]
 };
