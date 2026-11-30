@@ -128,7 +128,7 @@ const NOMBRES = {
   apertura: "Modo Antro abierto", registro: "Entradas al Modo Antro", ruleta: "Giros de la ruleta del Antro", paso: "«Paso» en el Antro",
   foto_muro: "Fotos subidas al muro", foto_borrada: "Fotos borradas", me_paso: "«Me paso» en la ruleta", pickup: "Pickup lines (si = número, no = rechazo)",
   premio: "Premios del Antro canjeados", reto: "Retos hechos", mesa_vs_mesa: "Retos mesa vs mesa", botella: "Retos de la botella",
-  trivia: "Trivias terminadas", modo_sobrio: "Cambios a sin alcohol", privacidad_abrir: "Aviso de privacidad abierto", terminos_abrir: "Términos y bases abiertos",
+  modo_sobrio: "Cambios a sin alcohol", privacidad_abrir: "Aviso de privacidad abierto", terminos_abrir: "Términos y bases abiertos",
   certificado: "Certificados de bartender"
 };
 function estadisticas() {

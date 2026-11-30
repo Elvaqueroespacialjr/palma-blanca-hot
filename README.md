@@ -6,7 +6,7 @@ En vivo (cuando la publiques): https://palma-blanca-hot.netlify.app
 
 ## Secciones
 - **La Peda**: juego de cartas (Pre, Peda, After, Mixta y Hot).
-- **Modo Antro**: selfie, **ruleta** (8 espacios que se barajean en cada giro, misiones y pickup lines), retos, muro de fotos (se borran a las 24 h), trivia, la barra y gira la botella.
+- **Modo Antro**: selfie, **ruleta** (8 espacios que se barajean en cada giro, misiones y pickup lines), retos, muro de fotos (se borran a las 24 h), la barra y gira la botella.
 - **Ranking** de la noche por persona (pestaña RANKING): suma los puntos de ruleta, retos y misiones; se actualiza cada 5 s y cada quien se borra a las 12 h. Hay un ranking por antro: el link del NFC/QR de cada antro lleva su nombre, por ejemplo `https://palma-blanca-hot.netlify.app/?antro=chapala` (sin `?antro=` va al ranking «general»). Si alguien cambia de antro, sus puntos empiezan de cero.
 - Estadísticas para el staff: `#estadisticas` (pide el PIN del staff).
 
@@ -18,6 +18,7 @@ En vivo (cuando la publiques): https://palma-blanca-hot.netlify.app
 | **Opciones de la ruleta** (texto, emoji, categoría, peso, mínimos) | `public/data/ruleta.js` |
 | **Pickup lines** | `public/data/pickup-lines.js` |
 | **Retos de la pestaña RETOS** | `public/data/retos.js` |
+| **Retos de «Gira la botella»** | `public/data/botella.js` |
 | Estilos y casi toda la app | `public/index.html` |
 | Código de la ruleta, selfie y muro | `public/antro.js` / `public/antro.css` |
 | Cartas de La Peda (incluye el modo Hot) | `public/lapeda-data.js` |

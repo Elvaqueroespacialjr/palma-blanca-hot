@@ -447,7 +447,7 @@ h2{font-family:var(--f-brand);font-weight:400;font-size:28px;margin:0;letter-spa
 #tm .rueda-wrap,#tm .bot-wrap{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #tm .ov{overscroll-behavior:contain;touch-action:manipulation}
 #tm .bot-wrap{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:22px auto 22px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;cursor:pointer;background:radial-gradient(closest-side,rgba(47,91,211,.25),transparent)}
-#tm .bot-wrap img{height:calc(min(300px,78vw)*.9);width:auto;max-width:none;transition:transform 3.6s cubic-bezier(.12,.67,.1,1);will-change:transform;pointer-events:none}
+#tm .bot-wrap img{height:calc(min(300px,78vw)*.9);width:auto;max-width:none;transition:transform 3s cubic-bezier(.12,.67,.1,1);will-change:transform;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#tm .bot-wrap img{transition-duration:.3s}#tm #rueda{transition-duration:.4s}}
 #v-antro > .back{margin-bottom:-4px}
 
@@ -596,6 +596,7 @@ h2{font-family:var(--f-brand);font-weight:400;font-size:28px;margin:0;letter-spa
 <link rel="stylesheet" href="antro.css">
 <script src="data/ruleta.js"></script>
 <script src="data/retos.js"></script>
+<script src="data/botella.js"></script>
 <script src="data/pickup-lines.js"></script>
 <script src="antro.js"></script>
 <script>
@@ -663,8 +664,7 @@ const RETOS = [
   // Mesa de Retos (premio)
   {id:'r1',cat:'retos',t:'Torre de vasos',x:'En la Mesa de Retos: arma una pirámide de 10 vasos en 20 segundos.',p:30},
   {id:'r2',cat:'retos',t:'Cata a ciegas',x:'En la Mesa de Retos: adivina cuál es Palma Blanca Blanco y cuál Palma Blanca Cristalino.',p:30,alcohol:true},
-  {id:'r3',cat:'retos',t:'Puntería',x:'En la Mesa de Retos: mete 2 de 3 pelotas en el vaso.',p:30},
-  {id:'r4',cat:'retos',t:'Trivia exprés',x:'En la Mesa de Retos: contesta 3 preguntas de tequila que te haga el staff.',p:30}
+  {id:'r3',cat:'retos',t:'Puntería',x:'En la Mesa de Retos: mete 2 de 3 pelotas en el vaso.',p:30}
 ];
 const CATS = {mesa:'Mi mesa', entre:'Entre mesas', atrevido:'Atrevido', retos:'Mesa de Retos'};
 
@@ -682,7 +682,7 @@ const url=new URL(location.href);
 const paramMesa=parseInt(url.searchParams.get('mesa'),10);
 const src=url.searchParams.get('src')||'directo';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
-let S=Object.assign({edad:false,nombre:'',mesa:'',whatsapp:'',permiso:false,sobrio:false,puntos:0,hechos:[],premios:{},trivia:null,fotos:0,device:Math.random().toString(36).slice(2,10)},load());
+let S=Object.assign({edad:false,nombre:'',mesa:'',whatsapp:'',permiso:false,sobrio:false,puntos:0,hechos:[],premios:{},fotos:0,device:Math.random().toString(36).slice(2,10)},load());
 if(paramMesa>0 && !S.mesa) S.mesa=String(paramMesa);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 save();
@@ -739,7 +739,7 @@ VIEWS.inicio=()=>{
     <a href="#" data-go="mesas"><span class="n">02</span><span class="t">Mesa vs mesa<span class="d">Te toca una mesa al azar y un reto con ella.</span></span><span class="go">→</span></a>
     <a href="#" data-go="muro"><span class="n">03</span><span class="t">El muro<span class="d">Las fotos de la noche. Se borran solas en 24 h.</span></span><span class="go">→</span></a>
     <a href="#" data-go="barra"><span class="n">04</span><span class="t">La barra<span class="d">Los drinks de la casa.</span></span><span class="go">→</span></a>
-    <a href="#" data-go="botella"><span class="n">05</span><span class="t">Gira la botella<span class="d">A quien apunte la boquilla le toca el reto.</span></span><span class="go">→</span></a>
+    <a href="#" data-go="botella"><span class="n">05</span><span class="t">Gira la botella<span class="d">Besos, shots y retos para quien señale.</span></span><span class="go">→</span></a>
   </div>
   <label class="check" style="margin-top:20px"><input type="checkbox" id="sob" ${S.sobrio?'checked':''}><span>Hoy no tomo (retos sin alcohol)</span></label>
   ${pie()}`;
@@ -821,41 +821,7 @@ VIEWS.barra=()=>{
   ${pie()}`;
 };
 
-/* ===== GIRA LA BOTELLA (agregado) ===== */
-let rotBot=0, girandoBot=false, retoBot=null;
-VIEWS.botella=()=>{
-  nav('');
-  app.innerHTML=`${cabecera()}
-  <h1 class="h-lg">Gira la<br>botella</h1>
-  <p style="margin-top:10px;font-size:15px;color:var(--muted);line-height:1.5">Pon el cel en medio de la mesa. A quien apunte la boquilla le toca el reto.</p>
-  <div class="bot-wrap" id="botw"><img id="bot" src="${ASSET.botella}" alt="Botella de Palma Blanca" style="transform:rotate(${rotBot}deg)"></div>
-  <button class="btn btn-gold" id="girab">Girar botella</button>
-  <div id="botres" style="margin-top:16px"></div>`;
-  const spin=()=>{
-    if(girandoBot) return; girandoBot=true;
-    $('#botres').innerHTML='';
-    rotBot+=360*5+Math.floor(Math.random()*360);
-    $('#bot').style.transform=`rotate(${rotBot}deg)`;
-    const b=$('#girab'); b.disabled=true; b.textContent='Girando…'; vibra(30);
-    setTimeout(()=>{
-      girandoBot=false; b.disabled=false; b.textContent='Girar otra vez'; vibra([120,60,120]);
-      const p=RETOS.filter(r=>(r.cat==='mesa'||r.cat==='atrevido')&&!(S.sobrio&&r.alcohol));
-      retoBot=p[Math.floor(Math.random()*p.length)];
-      const txt=emph(esc(retoBot.x)).replace('{R}','<b>'+rival()+'</b>');
-      $('#botres').innerHTML=`<div class="deck" style="margin-top:4px"><div class="carta c-${retoBot.cat}" style="min-height:220px">
-        <div class="esq"><span>Le toca a la boquilla</span><span>+${retoBot.p}</span></div>
-        <div class="tit" style="font-size:36px">${esc(retoBot.t)}</div><div class="txt">${txt}</div></div></div>
-        <div class="row2"><button class="btn btn-line" id="botpaso">Paso</button><button class="btn btn-cream" id="botok">¡Hecho! +${retoBot.p}</button></div>`;
-      $('#botpaso').onclick=()=>{toast('Sin presión: pasar también se vale.');$('#botres').innerHTML='';};
-      $('#botok').onclick=()=>{
-        if(!S.hechos.includes(retoBot.id)){S.hechos.push(retoBot.id);sumar(retoBot.p,'Botella')}else{toast('Ese reto ya lo habías hecho: no suma puntos.')}
-        log('botella',retoBot.id);
-        $('#botres').innerHTML='';
-      };
-    },3700);
-  };
-  $('#girab').onclick=spin; $('#botw').onclick=spin;
-};
+/* ===== GIRA LA BOTELLA: está en antro.js (retos en data/botella.js) ===== */
 
 /* ===== MODO ANTRO NUEVO (antro.js: selfie, ruleta y muro) ===== */
 if(window.__antroExt){try{window.__antroExt({S,save,sumar,log,toast,go,VIEWS,nav,cabecera,pie,app,CONFIG,ASSET,esc,emph,rival,flush})}catch(e){console.error(e)}}

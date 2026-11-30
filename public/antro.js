@@ -434,6 +434,38 @@ VIEWS.ranking = () => {
   rkTimer = setInterval(() => { if (!$("#rk")) { clearInterval(rkTimer); return; } if (document.visibilityState === "visible") cargarRanking(); }, 5000);
 };
 
+/* =====================================================================
+   GIRA LA BOTELLA: retos en data/botella.js, misma pantalla que la ruleta
+   ===================================================================== */
+const BOT = (window.BOTELLA_RETOS || []).filter(r => r && r.texto).map((r, i) => ({
+  id: "bt" + i, texto: String(r.texto), corto: String(r.texto), categoria: String(r.categoria || "shots"), puntos: Number(r.puntos) || 0, peso: 1
+}));
+let rotBot = 0, girandoBot = false, ultimoBot = null;
+VIEWS.botella = () => {
+  nav("");
+  app.innerHTML = `${cabecera()}
+    <h1 class="h-lg">Gira la botella</h1>
+    <p class="bt-sub">Le toca a quien apunte la boquilla</p>
+    <div class="bot-wrap" id="botw"><img id="bot" src="${ASSET.botella}" alt="Botella de Palma Blanca" style="transform:rotate(${rotBot}deg)"></div>
+    <button class="btn btn-gold" id="girab">Girar</button>`;
+  const spin = () => {
+    const img = $("#bot"); if (girandoBot || !img || !BOT.length) return; girandoBot = true; actx();
+    rotBot += 360 * 5 + Math.floor(Math.random() * 360);
+    img.style.transform = `rotate(${rotBot}deg)`;
+    const b = $("#girab"); if (b) { b.disabled = true; b.textContent = "Girando…"; }
+    vib(30); [0, .25, .55, .95, 1.45, 2.05, 2.6].forEach(d => tone(1600, .02, "square", .035, d));
+    setTimeout(() => {
+      girandoBot = false; const b2 = $("#girab"); if (!b2) return;
+      b2.disabled = false; b2.textContent = "Girar";
+      vib([70, 40, 160]); tone(660, .14, "triangle", .12); tone(990, .22, "triangle", .1, .09);
+      const op = BOT.filter(r => r.id !== ultimoBot);
+      const reto = op[Math.floor(Math.random() * op.length)]; ultimoBot = reto.id;
+      resultado(reto, { fuente: "Gira la botella", log: "botella", motivo: "Botella", otra: spin });
+    }, reduce() ? 400 : 3050);
+  };
+  $("#girab").onclick = spin; $("#botw").onclick = spin;
+};
+
 /* «‹ Menú» en las pantallas del Modo Antro que no están en las pestañas de abajo */
 ["mesas", "barra", "botella"].forEach(v => {
   const original = VIEWS[v]; if (typeof original !== "function") return;
@@ -745,19 +777,21 @@ function pantallaReto(o) {
   return `<div class="rl-centro">${logoHTML()}<div class="eti rl-eti" style="background:${col.bg};color:${col.fg}">${esc(o.eti)}</div>${o.centro}</div>
     <div class="acc2" id="acc"${o.ocultarBotones ? " hidden" : ""}>${o.botones}</div>`;
 }
-const etiDe = c => `${(CATS[c.categoria] || {}).nombre || "Ruleta"} · Ruleta de Palma Blanca`;
+const etiDe = (c, fuente) => `${(CATS[c.categoria] || {}).nombre || "Ruleta"} · ${fuente || "Ruleta de Palma Blanca"}`;
 function pantallaFinal(ov, titulo, sub, fiesta) {
   ov.innerHTML = pantallaReto({ eti: "Pickup line · Ruleta de Palma Blanca", col: colorDe("misiones"),
     centro: `<div class="big${tamTexto(titulo)}">${esc(titulo)}</div>${sub ? `<div class="ins">${esc(sub)}</div>` : ""}`,
     botones: `<button class="btn rl-b" data-r="otra">Girar otra vez</button><button class="btn rl-b2" data-r="cerrar">Cerrar</button>` });
   if (fiesta) celebrar(); vib(fiesta ? [300, 100, 300, 100, 600] : [200, 80, 200]);
 }
-function resultado(c) {
+/* opt (opcional): { fuente: texto de la etiqueta, log: nombre para estadísticas, otra: qué hace «Girar otra vez» } */
+function resultado(c, opt) {
+  opt = opt || {};
   const pickup = c.tipo === "pickup", mision = c.categoria === "misiones", pts = puntosDe(c);
   /* En «shots» no hay botón para no hacerlo (el reto ya es tomar); en las demás categorías el botón es «SHOT» */
   const conShot = c.categoria !== "shots";
   const titulo = conAgua(c, c.variantes && c.variantes.length ? c.variantes[Math.floor(Math.random() * c.variantes.length)] : c.texto);
-  log("ruleta", c.id);
+  log(opt.log || "ruleta", c.id);
   const ov = document.createElement("div"); ov.className = "ov ov-mision"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
   const shot = conShot ? `<button class="btn rl-b2 rl-mepaso" data-r="mepaso">${S.sobrio ? "Agua" : "Shot"}</button>` : "";
   const otra = `<button class="btn rl-b2" data-r="otra">Girar otra vez</button>`;
@@ -774,7 +808,7 @@ function resultado(c) {
     const prim = c.foto ? "Tomar foto" : mision ? "¡Misión cumplida!" : "¡Hecho!";
     botones = `<button class="btn rl-b" data-r="ok">${esc(prim)}</button>${shot}${otra}`;
   }
-  ov.innerHTML = pantallaReto({ eti: etiDe(c), col: colorDe(c.categoria), centro, botones, ocultarBotones: !!c.segundos });
+  ov.innerHTML = pantallaReto({ eti: etiDe(c, opt.fuente), col: colorDe(c.categoria), centro, botones, ocultarBotones: !!c.segundos });
   tm.appendChild(ov); lock(true);
   let t = null;
   if (c.segundos) {
@@ -796,7 +830,7 @@ function resultado(c) {
       toast(S.sobrio ? "Trago de agua y seguimos." : "¡Salud! Te tocó shot.");
       log("me_paso", c.id); return;
     }
-    if (r === "otra") { cerrar(); if (!$("#rueda2")) go("ruleta"); setTimeout(girar, 220); return; }
+    if (r === "otra") { cerrar(); if (opt.otra) { setTimeout(opt.otra, 220); return; } if (!$("#rueda2")) go("ruleta"); setTimeout(girar, 220); return; }
     if (r === "linea") {
       if (lineaUsada) return; lineaUsada = true;
       const el = ov.querySelector("#rlLinea"), nueva = lineaNueva(); el.textContent = nueva; el.className = "big rl-linea" + tamTexto(nueva); el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap");
@@ -811,7 +845,7 @@ function resultado(c) {
         if (res && (res.ok || res.soloCel)) cobrarRuleta(c.id, pts, res.ok ? "Foto en el mural" : "Foto del reto");
         return;
       }
-      cobrarRuleta(c.id, pts, mision ? "Misión" : "Ruleta");
+      cobrarRuleta(c.id, pts, mision ? "Misión" : (opt.motivo || "Ruleta"));
     }
   });
 }
