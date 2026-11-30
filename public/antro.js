@@ -660,7 +660,7 @@ VIEWS.ruleta = () => {
 function barajear(listo) {
   const g = $("#rueda2"), w = $("#rlWrap"); if (!g) { listo(); return; }
   if (w) w.classList.add("barajeo");
-  const pasos = reduce() ? 2 : 8; let i = 0;
+  const pasos = reduce() ? 2 : 6; let i = 0;
   const t = setInterval(() => {
     if (!$("#rueda2")) { clearInterval(t); return; }
     if (i < pasos - 1) {
@@ -670,10 +670,10 @@ function barajear(listo) {
       clearInterval(t); SL = armarRuleta(); g.innerHTML = contenidoRueda(SL);
       tone(1500, 0.09, "triangle", 0.08);
       if (w) w.classList.remove("barajeo");
-      setTimeout(listo, reduce() ? 50 : 260);
+      setTimeout(listo, reduce() ? 50 : 120);
     }
     i++;
-  }, 85);
+  }, 65);
 }
 function girar() {
   if (girando) return; girando = true; actx();
@@ -686,7 +686,7 @@ function girar() {
     if (window.__ruletaPrueba.historial.length > 200) window.__ruletaPrueba.historial.shift();
     const span = s.a1 - s.a0, theta = s.a0 + span / 2 + (Math.random() - 0.5) * span * 0.7;
     const from = rot, to = from + 360 * (reduce() ? 1 : 6) + (((-theta - from) % 360) + 360) % 360;
-    const dur = reduce() ? 700 : 4000, t0 = performance.now();
+    const dur = reduce() ? 700 : 3000, t0 = performance.now();
     if (b) { b.disabled = true; b.textContent = "Girando…"; }
     vib(25);
     let last = -1, lastTick = 0;
