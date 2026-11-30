@@ -34,11 +34,21 @@ function tone(freq, dur, type, vol, delay) {
    de empezar la noche; el servidor también borra a cada quien a las 12 h.
    ===================================================================== */
 const NOCHE_RK = 12 * 60 * 60 * 1000;
-if (!S.nocheInicio || Date.now() - S.nocheInicio > NOCHE_RK) { S.puntos = 0; S.ruletaHechos = []; S.retosHechos = {}; S.nocheInicio = Date.now(); save(); }
+const nuevaNoche = () => { S.puntos = 0; S.ruletaHechos = []; S.retosHechos = {}; S.nocheInicio = Date.now(); };
+if (!S.nocheInicio || Date.now() - S.nocheInicio > NOCHE_RK) { nuevaNoche(); save(); }
+/* El antro viene del link del NFC/QR: …/?antro=chapala. Cada antro tiene su propio ranking.
+   Si la persona cambia de antro, sus puntos empiezan de cero. Sin antro: ranking «general». */
+const slugAntro = a => String(a || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30);
+(() => {
+  let a = ""; try { a = slugAntro(new URLSearchParams(location.search).get("antro")); } catch (e) {}
+  if (a && a !== S.antro) { if (S.antro) nuevaNoche(); S.antro = a; save(); }
+})();
+const antroActual = () => S.antro || "general";
+const nombreAntro = a => a === "general" ? "" : a.replace(/-/g, " ");
 let rkEnvio = null;
 async function enviarRanking() {
   if (!S.nombre || !(S.puntos > 0) || !S.device) return;
-  try { await fetch(BASE + "/api/ranking", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ dispositivo: S.device, nick: S.nombre, puntos: S.puntos }) }); } catch (e) {}
+  try { await fetch(BASE + "/api/ranking", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ antro: antroActual(), dispositivo: S.device, nick: S.nombre, puntos: S.puntos }) }); } catch (e) {}
 }
 window.pbRankingSync = () => { clearTimeout(rkEnvio); rkEnvio = setTimeout(enviarRanking, 1200); };
 const PASO = ["Sin presión: pasar también se vale.", "Paso aceptado. Un trago de agua y seguimos.", "Nadie está obligado a tomar. ¡Siguiente!"];
@@ -393,7 +403,7 @@ VIEWS.foto = VIEWS.muro;
 let rkTimer = null, rkData = null;
 async function cargarRanking() {
   try {
-    const r = await fetch(BASE + "/api/ranking?yo=" + encodeURIComponent(S.device || ""), { cache: "no-store" });
+    const r = await fetch(BASE + "/api/ranking?antro=" + encodeURIComponent(antroActual()) + "&yo=" + encodeURIComponent(S.device || ""), { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
     rkData = await r.json();
   } catch (e) { if (!rkData) rkData = { error: true }; }
@@ -411,7 +421,7 @@ function pintarRanking() {
 VIEWS.ranking = () => {
   nav("ranking"); clearInterval(rkTimer);
   app.innerHTML = `${cabecera()}
-    <h1 class="h-lg">Ranking</h1>
+    <h1 class="h-lg">Ranking</h1>${nombreAntro(antroActual()) ? `<div class="rk-antro">${esc(nombreAntro(antroActual()))}</div>` : ""}
     ${S.nombre ? "" : `<form class="rk-unir" id="rkUnir"><input id="rkNick" type="text" maxlength="15" autocomplete="nickname" placeholder="Tu apodo" aria-label="Tu apodo"><button class="btn btn-gold" type="submit">Entrar</button></form>`}
     <div class="rk" id="rk"></div>`;
   const f = $("#rkUnir");

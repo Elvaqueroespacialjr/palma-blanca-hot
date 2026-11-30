@@ -99,3 +99,21 @@ export async function limpiarContadores(): Promise<number> {
   await Promise.all(viejosEv.map((b) => e.delete(b.key))); n += viejosEv.length;
   return n;
 }
+
+/* ---------- Ranking de la noche (por persona, separado por antro) ---------- */
+export const NOCHE_RANKING = 12 * 60 * 60 * 1000;
+export const PREFIX_RANKING = "r/";
+export type FilaRanking = { nick: string; puntos: number; inicio: number; ts: number };
+export const ranking = () => getStore({ name: "ranking", consistency: "strong" });
+
+/** Borra a todos los que llevan más de 12 h, en todos los antros. */
+export async function borrarRankingVencido(): Promise<number> {
+  const s = ranking(), now = Date.now();
+  const { blobs } = await s.list({ prefix: PREFIX_RANKING });
+  let n = 0;
+  for (const b of blobs) {
+    const f = (await s.get(b.key, { type: "json" })) as FilaRanking | null;
+    if (!f || now - f.inicio >= NOCHE_RANKING) { await s.delete(b.key); n++; }
+  }
+  return n;
+}
