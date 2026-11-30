@@ -59,7 +59,7 @@ window.LAPEDA_DATA = {
 
   /* ---------- PEDA: ya empezó la fiesta ---------- */
   peda: [
-    "Shot grupal de Palma Blanca. ¡Salud! 🥃",
+    "Shot grupal de Palma Blanca. ¡Salud!",
     "{j} se echa un shot.",
     "{j} y {j2} se echan un shot juntos.",
     "El que perdió el último juego toma 2.",

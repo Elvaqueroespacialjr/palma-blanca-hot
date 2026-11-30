@@ -105,7 +105,7 @@ function avisoEdad() {
   if (LS.get("pb.edad") === "1") return;
   const ov = document.createElement("div"); ov.className = "pb-modal pb-edad-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Solo mayores de 18 años");
   ov.innerHTML = `<div class="pb-modal-c pb-edad">
-    <div class="pb-edad-k">🌴 Tequila Palma Blanca</div>
+    <div class="pb-edad-k">Tequila Palma Blanca</div>
     <h2>Solo para mayores de 18 años</h2>
     <p>Al continuar confirmas que eres mayor de edad. Disfruta con responsabilidad y, si tomas, no manejes.</p>
     <div class="pb-edad-acts"><button class="pb-ok" type="button" data-e="si">Tengo 18 o más</button><button class="pb-no" type="button" data-e="no">Soy menor</button></div>
@@ -116,7 +116,7 @@ function avisoEdad() {
     const b = e.target.closest("[data-e]"); if (!b) return;
     if (b.dataset.e === "si") { LS.set("pb.edad", "1"); window.pbLog("edad_ok", ""); ov.remove(); if (!document.querySelector(".pb-modal,.prize:not([hidden])")) lock(false); return; }
     window.pbLog("edad_menor", "");
-    ov.querySelector(".pb-edad").innerHTML = `<div class="pb-edad-k">🌴 Tequila Palma Blanca</div><h2>Te esperamos cuando cumplas 18</h2><p>Esta app es solo para mayores de edad.</p>`;
+    ov.querySelector(".pb-edad").innerHTML = `<div class="pb-edad-k">Tequila Palma Blanca</div><h2>Te esperamos cuando cumplas 18</h2><p>Esta app es solo para mayores de edad.</p>`;
   });
 }
 avisoEdad();

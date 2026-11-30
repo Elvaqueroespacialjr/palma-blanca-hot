@@ -138,3 +138,13 @@
 #tm .ov .rl-b2{color:#EFE8D8;border-color:rgba(239,232,216,.85)}
 #tm .ov-mision .rl-linea{color:#EFE8D8}
 @media (max-height:700px){#tm .ov-mision .rl-ico-c{width:64px;height:64px;margin:10px auto 2px}#tm .ov-mision .rl-ico-c .rl-ico{width:36px;height:36px}}
+
+/* Paleta de la marca en la pantalla del reto */
+#tm .ov.ov-mision{background:radial-gradient(120% 70% at 50% 0%,#1c2f5c 0,#0F1D3A 50%,#0b1630 100%);color:#EFE8D8}
+#tm .ov-mision .big,#tm .ov-mision .rl-linea,#tm .ov-mision .rl-regla,#tm .ov-mision .ins{color:#EFE8D8}
+#tm .ov .rl-b{background:#D4AF6A;color:#0F1D3A}
+#tm .ov .rl-b2{color:#EFE8D8;border-color:rgba(239,232,216,.85)}
+#tm .ov-mision .eti.rl-eti,#tm .ov-mision .rl-ico-c{box-shadow:none}
+#tm .rl-girar{background:#D4AF6A;color:#0F1D3A}
+#tm .rl-hot::before{background:radial-gradient(closest-side,rgba(212,175,106,.22),rgba(212,175,106,.06) 60%,transparent)}
+#tm .rl-hot svg#rsvg2{filter:drop-shadow(0 14px 28px rgba(0,0,0,.5))}

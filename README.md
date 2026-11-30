@@ -1,4 +1,4 @@
-# Palma Blanca HOT 🔥
+# Palma Blanca HOT
 
 Versión aparte de la app de Tequila Palma Blanca, con la ruleta hot.
 Es una copia de `palma-blanca-nfc`: la app normal NO se toca desde aquí.

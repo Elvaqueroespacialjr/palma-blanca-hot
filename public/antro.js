@@ -255,7 +255,7 @@ function pintarMuro() {
   box.innerHTML = list.map(f => `<article class="post">
       <div class="post-h"><b>${esc(nombreFoto(f.nick, f.tipo))}</b>${f.tipo === "ruleta" && f.nick && f.nick !== "Anónimo" ? `<span class="post-tag">${ETIQUETA.ruleta}</span>` : ""}<span>${hace(now - f.ts)}</span></div>
       <img src="${esc(BASE + f.url)}" alt="${esc(nombreFoto(f.nick, f.tipo))} en el muro de Palma Blanca" loading="lazy" decoding="async">
-      <div class="post-f"><span class="post-t">⏳ ${restante(f.exp - now)}</span><button class="post-del" data-del="${esc(f.id)}">Quitar foto</button></div>
+      <div class="post-f"><span class="post-t">${restante(f.exp - now)}</span><button class="post-del" data-del="${esc(f.id)}">Quitar foto</button></div>
     </article>`).join("");
 }
 async function cargarMuro(silencioso) {
@@ -470,16 +470,16 @@ VIEWS.registro = () => {
    se barajean en pantalla y luego gira. La opción que salió no vuelve
    a salir en el giro siguiente.
    ===================================================================== */
-/* Colores por categoría (data/ruleta.js); estos son los de respaldo */
-const COLOR_BASE = { shots: ["#C9A46A", "#0F1D3A"], besos: ["#B3202E", "#EFE8D8"], contacto: ["#6B1626", "#EFE8D8"],
-  atrevidas: ["#6B1626", "#EFE8D8"], extranos: ["#EFE8D8", "#0F1D3A"], misiones: ["#2350A8", "#EFE8D8"] };
+/* Colores de la marca (data/ruleta.js → colores) */
+const PAL = Object.assign({ azul: "#0F1D3A", hueso: "#EFE8D8", rojo: "#A61E2C", dorado: "#D4AF6A" }, RD.colores || {});
 const CATS = RD.categorias || {};
 const MINIMOS = RD.minimos || {};
 const ME_PASO = new Set(RD.conMePaso || ["besos", "contacto", "atrevidas", "extranos", "misiones"]);
 const ESPACIOS = Math.max(2, Math.min(12, Number(RD.espacios) || 8));
-const colorDe = cat => { const c = CATS[cat] || {}, b = COLOR_BASE[cat] || ["#F3E6D0", "#5C1220"]; return { bg: c.color || b[0], fg: c.texto || b[1] }; };
-/* Grupo de color: dos rebanadas del mismo grupo nunca quedan juntas (contacto y atrevidas comparten color) */
-const grupo = o => colorDe(o.categoria).bg.toLowerCase();
+/* Pantalla del reto: besos en rojo, las demás categorías en dorado */
+const colorDe = cat => cat === "besos" ? { bg: PAL.rojo, fg: PAL.hueso } : { bg: PAL.dorado, fg: PAL.azul };
+/* Dos opciones de la misma categoría nunca quedan juntas (así tampoco dos besos) */
+const grupo = o => o.categoria;
 const slug = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
 const OPC = (RD.opciones || []).filter(o => o && o.texto).map((o, i) => ({
   id: o.id || ("o" + i + "-" + slug(o.ruleta || o.texto).slice(0, 24)),
@@ -505,7 +505,7 @@ const puntosDe = c => c.puntos || Number((CATS[c.categoria] || {}).puntos) || 10
 const conMePaso = c => ME_PASO.has(c.categoria);
 
 /* Escoge n opciones al azar según su peso, sin repetir, sin las de «fuera»
-   y sin pasar de «tope» rebanadas del mismo color */
+   y sin pasar de «tope» rebanadas de la misma categoría */
 function tomar(lista, n, fuera, cuenta, tope) {
   const out = [];
   while (out.length < n) {
@@ -517,10 +517,10 @@ function tomar(lista, n, fuera, cuenta, tope) {
   }
   return out;
 }
-/* Cuántas vecinas son del mismo color (la ruleta es circular) */
+/* Cuántas vecinas son de la misma categoría (la ruleta es circular) */
 const choques = a => a.reduce((n, o, i) => n + (a.length > 1 && grupo(o) === grupo(a[(i + 1) % a.length]) ? 1 : 0), 0);
-/* Intercala: el color más repetido va en las posiciones pares y los demás siguen en las nones.
-   Si ningún color ocupa más de la mitad, nunca quedan dos iguales juntas (ni la última con la primera). */
+/* Intercala: la categoría más repetida va en las posiciones pares y las demás siguen en las nones.
+   Si ninguna ocupa más de la mitad, nunca quedan dos iguales juntas (ni la última con la primera). */
 function acomodar(el) {
   const g = {}; mezclar(el.slice()).forEach(o => { (g[grupo(o)] = g[grupo(o)] || []).push(o); });
   const orden = mezclar(Object.values(g)).sort((x, y) => y.length - x.length).flat();
@@ -530,7 +530,7 @@ function acomodar(el) {
   const res = new Array(n); orden.forEach((o, i) => { res[pos[i]] = o; });
   const k = Math.floor(Math.random() * n); const giro = res.slice(k).concat(res.slice(0, k));
   if (!choques(giro)) return giro;
-  /* Respaldo (solo si los datos no alcanzan para separar colores) */
+  /* Respaldo (solo si los datos no alcanzan para separar categorías) */
   let mejor = giro;
   for (let i = 0; i < 60 && choques(mejor) > 0; i++) { const p = mezclar(el.slice()); if (choques(p) < choques(mejor)) mejor = p; }
   return mejor;
@@ -546,7 +546,7 @@ function armarRuleta() {
 }
 function rebanadas(lista) {
   const n = lista.length || 1, each = 360 / n;
-  return lista.map((o, i) => ({ c: Object.assign({}, o, colorDe(o.categoria)), a0: i * each, a1: (i + 1) * each }));
+  return lista.map((o, i) => ({ c: Object.assign({}, o, o.categoria === "besos" ? { bg: PAL.rojo, fg: PAL.hueso } : i % 2 === 0 ? { bg: PAL.azul, fg: PAL.hueso } : { bg: PAL.hueso, fg: PAL.azul }), a0: i * each, a1: (i + 1) * each }));
 }
 function elegir(sl) {
   const peso = s => Math.max(0, s.c.peso);
@@ -561,20 +561,21 @@ function contenidoRueda(sl) {
   const r = 152; let p = "";
   sl.forEach(s => {
     const [x0, y0] = P(r, s.a0), [x1, y1] = P(r, s.a1), mid = (s.a0 + s.a1) / 2;
-    p += `<path d="M160 160 L${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${s.c.bg}" stroke="#0F1D3A" stroke-width="2"/>`;
+    p += `<path d="M160 160 L${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${s.c.bg}" stroke="${PAL.dorado}" stroke-width="1.2" stroke-linejoin="round"/>`;
     const lbl = String(S.sobrio ? aAgua(s.c.corto) : s.c.corto).toUpperCase(), fs = lbl.length > 12 ? 13.5 : lbl.length > 9 ? 15.5 : 18;
     /* Mitad izquierda de la pantalla (según cómo quedó la ruleta): el texto se voltea para no verse de cabeza */
     const enPantalla = (((mid + rot) % 360) + 360) % 360, voltear = enPantalla > 180;
     const R = 90, giro = `rotate(${(mid - 90).toFixed(2)} 160 160)` + (voltear ? ` rotate(180 ${160 + R} 160)` : "");
     p += `<text x="${160 + R}" y="160" dy=".35em" text-anchor="middle" transform="${giro}" fill="${s.c.fg}" style="font:800 ${fs}px 'Barlow Condensed',sans-serif;letter-spacing:.03em">${esc(lbl)}</text>`;
   });
-  return p + `<circle cx="160" cy="160" r="${r}" fill="none" stroke="#f2c97a" stroke-width="5"/>`;
+  return p + `<circle cx="160" cy="160" r="${r}" fill="none" stroke="${PAL.dorado}" stroke-width="7"/>`;
 }
 function ruedaSVG(sl) {
-  return `<svg viewBox="0 0 320 320" role="img" aria-label="Ruleta de retos" id="rsvg2">
+  return `<svg viewBox="0 0 320 320" role="img" aria-label="Ruleta de retos" id="rsvg2" text-rendering="geometricPrecision" shape-rendering="geometricPrecision">
     <g id="rueda2" style="transform:rotate(${rot}deg)">${contenidoRueda(sl)}</g>
-    <circle cx="160" cy="160" r="32" fill="#4e0919" stroke="#f2c97a" stroke-width="3"/>
-    <image href="${ASSET.palm}" x="138" y="136" width="44" height="46" preserveAspectRatio="xMidYMid meet"/></svg>`;
+    <defs><mask id="rlPalma" maskUnits="userSpaceOnUse" x="130" y="130" width="60" height="60"><image href="${ASSET.palm}" x="138" y="136" width="44" height="46" preserveAspectRatio="xMidYMid meet"/></mask></defs>
+    <circle cx="160" cy="160" r="32" fill="${PAL.azul}" stroke="${PAL.dorado}" stroke-width="3"/>
+    <rect x="130" y="130" width="60" height="60" fill="${PAL.hueso}" mask="url(#rlPalma)"/></svg>`;
 }
 /* Íconos de línea dorados (24×24, trazo 1.75, puntas redondas; estilo Lucide).
    Corazón, llama, personas, diana y cámara siguen los trazos de Lucide (licencia ISC);
@@ -589,7 +590,7 @@ const ICONOS = {
   camara: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>'
 };
 /* El ícono va dentro de un círculo con el color de la categoría; el trazo usa el color de texto de la categoría */
-const icono = (nombre, col) => { col = col || colorDe("shots");
+const icono = (nombre, col) => { col = col || colorDe("shots");   /* rojo en besos, dorado en las demás */
   return `<span class="rl-ico-c" style="background:${col.bg};color:${col.fg}"><svg class="rl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[nombre] || ICONOS.diana}</svg></span>`; };
 const iconoDe = c => icono(c.foto ? "camara" : ((CATS[c.categoria] || {}).icono || { shots: "shot", besos: "labios", contacto: "corazon", atrevidas: "llama", extranos: "personas", misiones: "diana" }[c.categoria]), colorDe(c.categoria));
 let rot = 0, girando = false, rafId = 0, SL = null;
@@ -602,10 +603,10 @@ VIEWS.ruleta = () => {
     <h1 class="h-lg rl-titulo">Ruleta</h1>
     <p style="margin-top:8px;font-size:14.5px;color:var(--muted);line-height:1.5">Shots, besos, retos y misiones. En cada giro se barajean ${ESPACIOS} retos nuevos: gira y haz lo que salga.</p>
     <div class="rl-wrap rl-hot" id="rlWrap">
-      <svg class="rl-flecha" id="flecha" viewBox="0 0 36 44" aria-hidden="true"><path d="M3 3 H33 L18 41 Z" fill="#f2c97a" stroke="#2a0610" stroke-width="3" stroke-linejoin="round"/></svg>
+      <svg class="rl-flecha" id="flecha" viewBox="0 0 36 44" aria-hidden="true"><path d="M3 3 H33 L18 41 Z" fill="${PAL.dorado}" stroke="${PAL.azul}" stroke-width="3" stroke-linejoin="round"/></svg>
       ${ruedaSVG(SL)}
     </div>
-    <button class="btn btn-gold rl-girar" id="girar">Girar 🔥</button>
+    <button class="btn btn-gold rl-girar" id="girar">Girar</button>
     <p class="small" style="text-align:center;margin-top:12px">${S.sobrio ? "Modo sin alcohol: los shots se cambian por agua." : "¿No quieres hacer el reto? Dale a «Shot» y te lo tomas. Aquí nadie hace nada que no quiera."}</p>
     <p class="legal-antro" style="text-align:center">Solo mayores de 18 años. Disfruta con responsabilidad.</p>`;
   $("#girar").onclick = girar; $("#rsvg2").onclick = girar;
@@ -654,7 +655,7 @@ function girar() {
       girando = false; rot = to % 360;
       if ($("#rueda2") !== g) return;            // salió de la pantalla a media vuelta
       g.style.transform = `rotate(${rot}deg)`; g.innerHTML = contenidoRueda(sl);   // textos al derecho donde quedaron
-      if (b) { b.disabled = false; b.textContent = "Girar 🔥"; }
+      if (b) { b.disabled = false; b.textContent = "Girar"; }
       ultimaId = s.c.id; S.ruletaUltima = ultimaId; save();
       const mision = s.c.categoria === "misiones";
       vib(mision ? [200, 80, 200, 80, 400] : [70, 40, 160]);

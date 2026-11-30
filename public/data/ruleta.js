@@ -36,25 +36,27 @@ window.RULETA = {
   /* Mínimo de cada categoría en cada ruleta */
   minimos: { shots: 2, besos: 1, misiones: 1 },
 
-  /* En estas categorías aparece el botón «Me paso → tomo shot» */
+  /* En estas categorías aparece el botón «Shot» (para no hacer el reto) */
   conMePaso: ["besos", "contacto", "atrevidas", "extranos", "misiones"],
 
-  /* Nombre, puntos, colores e ícono de cada categoría (colores de la marca:
-     azul marino #0F1D3A, blanco hueso #EFE8D8, kraft #C9A46A).
-     color = fondo de la rebanada · texto = color de las letras.
-     Los mismos colores se usan en la etiqueta y el ícono de la pantalla del reto.
-     icono = ícono dorado de la pantalla del reto:
+  /* Colores de la ruleta (los de la marca Palma Blanca).
+     Los espacios se alternan: pares en azul marino con texto blanco hueso,
+     nones en blanco hueso con texto azul marino. Los besos siempre van en
+     rojo. Divisiones, borde y flecha en dorado.                          */
+  colores: { azul: "#0F1D3A", hueso: "#EFE8D8", rojo: "#A61E2C", dorado: "#D4AF6A" },
+
+  /* Nombre, puntos e ícono de cada categoría.
+     icono = ícono de la pantalla del reto (rojo en besos, dorado en las demás):
              shot | labios | corazon | llama | personas | diana | camara
              (las opciones con foto: true usan siempre «camara»).
-     Dos rebanadas vecinas nunca son del mismo color (contacto y atrevidas
-     comparten color, así que tampoco quedan juntas entre ellas).        */
+     Dos opciones de la misma categoría nunca quedan juntas en la ruleta. */
   categorias: {
-    shots:     { nombre: "Shots",        puntos: 10, color: "#C9A46A", texto: "#0F1D3A", icono: "shot" },
-    besos:     { nombre: "Besos",        puntos: 25, color: "#B3202E", texto: "#EFE8D8", icono: "labios" },
-    contacto:  { nombre: "Contacto",     puntos: 15, color: "#6B1626", texto: "#EFE8D8", icono: "corazon" },
-    atrevidas: { nombre: "Atrevidas",    puntos: 15, color: "#6B1626", texto: "#EFE8D8", icono: "llama" },
-    extranos:  { nombre: "Con extraños", puntos: 20, color: "#EFE8D8", texto: "#0F1D3A", icono: "personas" },
-    misiones:  { nombre: "Misión",       puntos: 30, color: "#2350A8", texto: "#EFE8D8", icono: "diana" }
+    shots:     { nombre: "Shots",        puntos: 10, icono: "shot" },
+    besos:     { nombre: "Besos",        puntos: 25, icono: "labios" },
+    contacto:  { nombre: "Contacto",     puntos: 15, icono: "corazon" },
+    atrevidas: { nombre: "Atrevidas",    puntos: 15, icono: "llama" },
+    extranos:  { nombre: "Con extraños", puntos: 20, icono: "personas" },
+    misiones:  { nombre: "Misión",       puntos: 30, icono: "diana" }
   },
 
   opciones: [

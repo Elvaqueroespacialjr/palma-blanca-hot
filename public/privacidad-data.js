@@ -1,7 +1,7 @@
 /* =====================================================================
    PALMA BLANCA NFC · Textos legales: Aviso de privacidad y Términos
    ---------------------------------------------------------------------
-   ⚠️ ANTES DE USAR EN UN EVENTO, LLENA ESTOS DATOS Y PIDE A TU ÁREA
+   ANTES DE USAR EN UN EVENTO, LLENA ESTOS DATOS Y PIDE A TU ÁREA
    LEGAL QUE REVISE LOS TEXTOS (esto es una base, no asesoría legal):
      - responsable: razón social exacta de la empresa
      - domicilio:   domicilio fiscal o para oír notificaciones
