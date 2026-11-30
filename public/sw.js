@@ -7,8 +7,8 @@
    La lista y la versión las escribe herramientas/actualizar-sw.mjs:
    córrelo antes de publicar si agregas o cambias archivos.
    ===================================================================== */
-const VERSION = "202611301537"; // AUTO-VERSION
-const ARCHIVOS = /* AUTO-LISTA */ ["antro.css","antro.js","data/botella.js","data/pickup-lines.js","data/retos.js","data/ruleta.js","fonts/barlow-condensed-600.0a7db401.woff2","fonts/barlow-condensed-700.05ba48a1.woff2","fonts/barlow-condensed-800.db5ae356.woff2","fonts/montserrat-400.6e2658ad.woff2","fonts/montserrat-500.12a7d81d.woff2","fonts/montserrat-600.a4f64ab8.woff2","fonts/montserrat-700.ae5da15d.woff2","general.css","general.js","icons/apple-touch-icon.png","icons/icono-192.png","icons/icono-512.png","img/astertap.55d52eb5.png","img/botella.313afcd4.png","img/drink-cristalino-tonic.eb3912c8.jpg","img/drink-el-abuelo.172bc7c0.jpg","img/drink-fresa-palma.b5dec67a.jpg","img/drink-margarita.a1dedf34.jpg","img/drink-palmita.8c19ebb6.jpg","img/hero.08e956b9.png","img/margarita.acd01f0a.jpg","img/palm.3b6a6a7b.png","img/paloma.ff056014.jpg","index.html","lapeda-data.js","manifest.webmanifest","privacidad-data.js"];
+const VERSION = "202611302321"; // AUTO-VERSION
+const ARCHIVOS = /* AUTO-LISTA */ ["antro.css","antro.js","data/botella.js","data/mesa-vs-mesa.js","data/pickup-lines.js","data/retos.js","data/ruleta.js","fonts/barlow-condensed-600.0a7db401.woff2","fonts/barlow-condensed-700.05ba48a1.woff2","fonts/barlow-condensed-800.db5ae356.woff2","fonts/montserrat-400.6e2658ad.woff2","fonts/montserrat-500.12a7d81d.woff2","fonts/montserrat-600.a4f64ab8.woff2","fonts/montserrat-700.ae5da15d.woff2","general.css","general.js","icons/apple-touch-icon.png","icons/icono-192.png","icons/icono-512.png","img/astertap.55d52eb5.png","img/botella.313afcd4.png","img/drink-cristalino-tonic.eb3912c8.jpg","img/drink-el-abuelo.172bc7c0.jpg","img/drink-fresa-palma.b5dec67a.jpg","img/drink-margarita.a1dedf34.jpg","img/drink-palmita.8c19ebb6.jpg","img/hero.08e956b9.png","img/margarita.acd01f0a.jpg","img/palm.3b6a6a7b.png","img/paloma.ff056014.jpg","index.html","lapeda-data.js","manifest.webmanifest","mvm.css","mvm.js","privacidad-data.js"];
 const CACHE = "pbhot-" + VERSION;
 
 self.addEventListener("install", e => {
@@ -74,4 +74,23 @@ self.addEventListener("fetch", e => {
       return hit || (await red) || Response.error();
     })());
   }
+});
+
+/* Avisos push de Mesa vs Mesa: al tocar el aviso se abre la app en Mesa vs Mesa */
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
+  const url = "./?" + (d.antro ? "antro=" + encodeURIComponent(d.antro) + "&" : "") + "mvm=1#antro";
+  e.waitUntil(self.registration.showNotification(d.titulo || "Mesa vs Mesa", {
+    body: d.cuerpo || "¡Nuevo reto! Abre la app.", icon: "icons/icono-192.png", badge: "icons/icono-192.png",
+    tag: "mvm", renotify: true, vibrate: [200, 100, 200], data: { url }
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope).href;
+  e.waitUntil((async () => {
+    const cs = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const c of cs) { if ("focus" in c) { try { await c.navigate(url); } catch (x) {} return c.focus(); } }
+    return self.clients.openWindow(url);
+  })());
 });

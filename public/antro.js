@@ -849,4 +849,6 @@ function resultado(c, opt) {
     }
   });
 }
+/* ===== MESA VS MESA (mvm.js) ===== */
+if (window.__mvmExt) { try { window.__mvmExt({ S, save, go, VIEWS, nav, cabecera, app, esc, toast, BASE, vib, tone, actx, lock, avisar, camara, pedirApodo, tm, reduce, celebrar, logoHTML }); } catch (e) { console.error(e); } }
 };

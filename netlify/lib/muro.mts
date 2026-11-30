@@ -27,7 +27,7 @@ export function mismoTexto(a: string, b: string): boolean {
 export const CORS: Record<string, string> = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
-  "access-control-allow-headers": "content-type, x-token, x-nick, x-tipo, x-staff-pin, x-device",
+  "access-control-allow-headers": "content-type, x-token, x-nick, x-tipo, x-staff-pin, x-device, x-jugador",
   "access-control-max-age": "86400",
 };
 
