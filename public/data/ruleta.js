@@ -12,7 +12,7 @@
 
    Cada opción:
      ruleta      Texto corto de la rebanada (máx. ~13 letras).
-     texto       Lo que sale en grande cuando cae ahí.
+     texto       Lo que sale en grande cuando cae ahí (máximo 10 palabras).
      categoria   shots | besos | contacto | atrevidas | extranos | misiones
      peso        Qué tan seguido sale: 1 = normal, 2 = el doble,
                  0.3 = poco. Todas las rebanadas se ven del mismo tamaño.
@@ -45,18 +45,15 @@ window.RULETA = {
      rojo. Divisiones, borde y flecha en dorado.                          */
   colores: { azul: "#0F1D3A", hueso: "#EFE8D8", rojo: "#A61E2C", dorado: "#D4AF6A" },
 
-  /* Nombre, puntos e ícono de cada categoría.
-     icono = ícono de la pantalla del reto (rojo en besos, dorado en las demás):
-             shot | labios | corazon | llama | personas | diana | camara
-             (las opciones con foto: true usan siempre «camara»).
-     Dos opciones de la misma categoría nunca quedan juntas en la ruleta. */
+  /* Nombre y puntos de cada categoría. La etiqueta del reto va en rojo en besos
+     y en dorado en las demás. Dos opciones de la misma categoría nunca quedan juntas en la ruleta. */
   categorias: {
-    shots:     { nombre: "Shots",        puntos: 10, icono: "shot" },
-    besos:     { nombre: "Besos",        puntos: 25, icono: "labios" },
-    contacto:  { nombre: "Contacto",     puntos: 15, icono: "corazon" },
-    atrevidas: { nombre: "Atrevidas",    puntos: 15, icono: "llama" },
-    extranos:  { nombre: "Con extraños", puntos: 20, icono: "personas" },
-    misiones:  { nombre: "Misión",       puntos: 30, icono: "diana" }
+    shots:     { nombre: "Shots",        puntos: 10 },
+    besos:     { nombre: "Besos",        puntos: 25 },
+    contacto:  { nombre: "Contacto",     puntos: 15 },
+    atrevidas: { nombre: "Atrevidas",    puntos: 15 },
+    extranos:  { nombre: "Con extraños", puntos: 20 },
+    misiones:  { nombre: "Misión",       puntos: 30 }
   },
 
   opciones: [
@@ -73,8 +70,8 @@ window.RULETA = {
     { ruleta: "BESO BOCA", texto: "Beso en la boca a quien tú elijas", categoria: "besos", peso: 1 },
     { ruleta: "BESO CACHETE", texto: "Beso en el cachete a quien tú elijas", categoria: "besos", peso: 1 },
     { ruleta: "LA MESA ELIGE", texto: "La mesa elige a quién le das un beso", categoria: "besos", peso: 1 },
-    { ruleta: "GIRA DE NUEVO", texto: "Gira de nuevo: a quien le toque, te da un beso en el cachete", categoria: "besos", peso: 1 },
-    { ruleta: "MÁS GUAPA", texto: "Beso a la persona que te parezca más guapa (o shot)", categoria: "besos", peso: 1 },
+    { ruleta: "GIRA DE NUEVO", texto: "Gira otra vez: a quien salga, te besa el cachete", categoria: "besos", peso: 1 },
+    { ruleta: "MÁS GUAPA", texto: "Besa a quien te parezca más guapa (o shot)", categoria: "besos", peso: 1 },
     { ruleta: "BESO O SHOT", texto: "Beso o shot: la persona que elijas decide", categoria: "besos", peso: 1 },
     { ruleta: "KISS OR SLAP", texto: "Kiss or slap", categoria: "besos", peso: 1 },
 
@@ -99,15 +96,15 @@ window.RULETA = {
       sinAlcohol: "«La ruleta me obligó a invitarte un drink»" },
     { ruleta: "SHOT GUAPA", texto: "Shot con la persona más guapa del antro", categoria: "misiones", peso: 1 },
     { ruleta: "FOTO GUAPA", texto: "Foto con la persona más guapa del antro", categoria: "misiones", peso: 1, foto: true },
-    { ruleta: "INSTAGRAM", texto: "Pídele su Instagram a la persona que te gusta (si no vas, shot)", categoria: "misiones", peso: 1 },
+    { ruleta: "INSTAGRAM", texto: "Pide su Instagram a quien te gusta (o shot)", categoria: "misiones", peso: 1 },
     { ruleta: "CUMPLIDO", texto: "Dile un cumplido a tu crush", categoria: "misiones", peso: 1 },
-    { ruleta: "TRÁELA", texto: "Lleva a la persona que te gusta a tu mesa para que gire la ruleta", categoria: "misiones", peso: 1 },
-    { ruleta: "TU NOMBRE", texto: "«Me tocó adivinar tu nombre. Si no le atino, me tomo un shot. ¿Eres...?»", categoria: "misiones", peso: 1 },
-    { ruleta: "GIRA JUNTOS", texto: "Gira la ruleta con la persona que te gusta: lo que salga lo hacen juntos", categoria: "misiones", peso: 1 },
-    { ruleta: "PIEDRA PAPEL", texto: "Piedra, papel o tijera con tu crush: el que gane decide si beso o shot", categoria: "misiones", peso: 1 },
-    { ruleta: "SU NÚMERO", texto: "«La ruleta me dijo que le pidiera su número a la persona más guapa del antro... ¿me lo das?»", categoria: "misiones", peso: 1 },
-    { ruleta: "INVÍTALE PB", texto: "Invítale un shot de Palma Blanca a la persona que te gusta", categoria: "misiones", peso: 1,
-      sinAlcohol: "Invítale un drink sin alcohol a la persona que te gusta" },
-    { ruleta: "PICKUP LINE", texto: "Usa esta pickup line con la persona más guapa del antro. Si te da su número, toda tu mesa toma. Si te rechaza, tú tomas.", categoria: "misiones", peso: 1, tipo: "pickup" }
+    { ruleta: "TRÁELA", texto: "Trae a quien te gusta a girar la ruleta", categoria: "misiones", peso: 1 },
+    { ruleta: "TU NOMBRE", texto: "«Adivino tu nombre. Si fallo, tomo shot. ¿Eres...?»", categoria: "misiones", peso: 1 },
+    { ruleta: "GIRA JUNTOS", texto: "Gira con quien te gusta: lo que salga, juntos", categoria: "misiones", peso: 1 },
+    { ruleta: "PIEDRA PAPEL", texto: "Piedra, papel o tijera con tu crush: quien gane elige", categoria: "misiones", peso: 1 },
+    { ruleta: "SU NÚMERO", texto: "«La ruleta me pidió tu número. ¿Me lo das?»", categoria: "misiones", peso: 1 },
+    { ruleta: "INVÍTALE PB", texto: "Invítale un Palma Blanca a quien te gusta", categoria: "misiones", peso: 1,
+      sinAlcohol: "Invítale un drink sin alcohol a quien te gusta" },
+    { ruleta: "PICKUP LINE", texto: "Pickup line a la persona más guapa del antro", categoria: "misiones", peso: 1, tipo: "pickup" }
   ]
 };

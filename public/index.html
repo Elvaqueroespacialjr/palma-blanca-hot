@@ -133,8 +133,6 @@ h2{font-family:var(--f-brand);font-weight:400;font-size:28px;margin:0;letter-spa
 #lp .rs-big b{display:block;font-family:'Anton',sans-serif;font-size:34px;line-height:1;color:var(--accent)}
 #lp .rs-big span{font-size:12px;color:var(--muted)}
 #lp .rs-award{background:rgba(255,255,255,.08);border-radius:18px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
-#lp .rs-award .em{flex:none;display:grid;place-items:center;width:34px;height:34px;color:var(--accent)}
-#lp .rs-award .em svg{width:30px;height:30px}
 #lp .rs-award small{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 #lp .rs-award b{font-family:'Anton',sans-serif;font-size:24px;text-transform:uppercase;color:var(--accent);font-weight:400}
 #lp .rs-award p{font-size:13px;color:var(--muted)}
@@ -256,8 +254,6 @@ h2{font-family:var(--f-brand);font-weight:400;font-size:28px;margin:0;letter-spa
 #lp .mode:focus-visible{outline:none;border-color:rgba(var(--acc),.8)}
 #lp .mode .mname{font-family:'Anton',sans-serif;font-size:34px;text-transform:uppercase;line-height:.9;color:rgb(var(--acc))}
 #lp .mode .mdesc{font-size:13px;color:rgba(243,238,227,.72);line-height:1.35;margin-top:9px}
-#lp .mode .mico{opacity:.92;color:rgb(var(--acc));line-height:0}
-#lp .mode .mico svg{width:30px;height:30px}
 #lp .m-pre{--acc:183,201,138}
 #lp .m-peda{--acc:201,169,110}
 #lp .m-after{--acc:154,147,201}
@@ -525,23 +521,18 @@ h2{font-family:var(--f-brand);font-weight:400;font-size:28px;margin:0;letter-spa
     </div>
     <div class="grid">
       <div class="mode m-hot" data-lp="startMode('hot')">
-        <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div>
         <div><div class="mname">Hot</div><div class="mdesc">Besos, confesiones y retos atrevidos. Siempre puedes pasar y tomar.</div></div>
       </div>
       <div class="mode m-pre" data-lp="startMode('pre')">
-        <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.66 17.67a1.08 1.08 0 0 1-.04 1.6A12 12 0 0 1 4.73 2.38a1.1 1.1 0 0 1 1.61-.04z"/><path d="M19.65 15.66A8 8 0 0 1 8.35 4.34"/><path d="m14 10-5.5 5.5"/><path d="M14 17.85V10H6.15"/></svg></div>
         <div><div class="mname">Pre</div><div class="mdesc">Calentamiento. Nadie ha empezado a tomar.</div></div>
       </div>
       <div class="mode m-peda" data-lp="startMode('peda')">
-        <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4h13l-1.7 15.3a2 2 0 0 1-2 1.7H9.2a2 2 0 0 1-2-1.7z"/><path d="M6.3 10h11.4"/></svg></div>
         <div><div class="mname">Peda</div><div class="mdesc">Saquen los shots. Vida rockstar.</div></div>
       </div>
       <div class="mode m-after" data-lp="startMode('after')">
-        <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></div>
         <div><div class="mname">After</div><div class="mdesc">Ya están bien pedos. A confesar.</div></div>
       </div>
       <div class="mode m-mixta" data-lp="startMode('mixta')">
-        <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/></svg></div>
         <div><div class="mname">Mixta</div><div class="mdesc">Todo revuelto: pre, peda y after.</div></div>
       </div>
     </div>
@@ -603,6 +594,7 @@ h2{font-family:var(--f-brand);font-weight:400;font-size:28px;margin:0;letter-spa
 <div class="prize" id="prize" hidden></div>
 <link rel="stylesheet" href="antro.css">
 <script src="data/ruleta.js"></script>
+<script src="data/retos.js"></script>
 <script src="data/pickup-lines.js"></script>
 <script src="antro.js"></script>
 <script>
@@ -647,7 +639,6 @@ const RETOS = [
   {id:'m4',cat:'mesa',t:'Historia en cadena',x:'Empiecen con "Una vez en Tequila, Jalisco…" y cada quien agrega una frase hasta que alguien se ría.',p:10},
   {id:'m5',cat:'mesa',t:'Imitación',x:'Imita a alguien de tu mesa sin decir quién es. Si lo adivinan en 3 intentos, cuenta.',p:10},
   {id:'m6',cat:'mesa',t:'El acento',x:'Hablas con acento de otro país hasta tu siguiente reto. Si se te olvida, vuelves a empezar.',p:10},
-  {id:'m7',cat:'mesa',t:'Pose Palma',x:'Toda la mesa con los brazos arriba como palma para una foto. Súbanla y etiqueten a @'+CONFIG.instagram+'.',p:15},
   {id:'m8',cat:'mesa',t:'Ronda de agua',x:'Toda la mesa se toma un vaso de agua. Sí cuenta como reto, y mañana nos lo agradeces.',p:10},
   {id:'m9',cat:'mesa',t:'Choque de vasos',x:'Choca tu vaso con 5 personas distintas en 1 minuto. Con agua también vale.',p:10},
   {id:'m10',cat:'mesa',t:'El coro',x:'La persona a tu izquierda elige una canción y tú cantas el coro en voz alta.',p:15},
@@ -675,17 +666,6 @@ const RETOS = [
   {id:'r4',cat:'retos',t:'Trivia exprés',x:'En la Mesa de Retos: contesta 3 preguntas de tequila que te haga el staff.',p:30}
 ];
 const CATS = {mesa:'Mi mesa', entre:'Entre mesas', atrevido:'Atrevido', retos:'Mesa de Retos'};
-
-const TRIVIA = [
-  {q:'¿De qué agave se hace el tequila?',o:['Agave azul Weber','Maguey pulquero','Agave espadín','Sábila'],a:0},
-  {q:'¿En qué estado está el pueblo de Tequila?',o:['Oaxaca','Jalisco','Michoacán','Sonora'],a:1},
-  {q:'Un tequila blanco…',o:['Reposa mínimo un año','Se embotella sin añejar o con menos de 2 meses en barrica','Lleva azúcar de caña','Siempre es mezcal'],a:1},
-  {q:'¿Cuánto reposa como mínimo un añejo en barrica?',o:['2 semanas','2 meses','1 año','10 años'],a:2},
-  {q:'¿Qué es un añejo cristalino?',o:['Un añejo filtrado para quitarle el color','Tequila con agua mineral','Un tequila sin agave','Un mezcal joven'],a:0},
-  {q:'¿Qué parte del agave se cuece?',o:['La penca','El quiote','La piña','La raíz'],a:2},
-  {q:'¿Cuántos años tarda en madurar un agave azul, más o menos?',o:['6 meses','1 año','De 6 a 8 años','30 años'],a:2},
-  {q:'"100% agave" quiere decir que…',o:['Tiene 100% de alcohol','Todo el azúcar viene del agave azul','Se toma derecho','Es orgánico'],a:1}
-];
 
 const DRINKS = [
   {n:'Palmita',b:'Con Cristalino',d:'Arándano, limón y agua mineral. El de la casa.',img:'img/drink-palmita.8c19ebb6.jpg'},
@@ -757,9 +737,8 @@ VIEWS.inicio=()=>{
     <a href="#" data-go="ruleta"><span class="n">01</span><span class="t">Ruleta<span class="d">Shots, besos, retos y misiones. Se barajea en cada giro.</span></span><span class="go">→</span></a>
     <a href="#" data-go="mesas"><span class="n">02</span><span class="t">Mesa vs mesa<span class="d">Te toca una mesa al azar y un reto con ella.</span></span><span class="go">→</span></a>
     <a href="#" data-go="muro"><span class="n">03</span><span class="t">El muro<span class="d">Las fotos de la noche. Se borran solas en 24 h.</span></span><span class="go">→</span></a>
-    <a href="#" data-go="trivia"><span class="n">04</span><span class="t">Trivia tequilera<span class="d">8 preguntas. Sin alcohol, con puntos.</span></span><span class="go">→</span></a>
-    <a href="#" data-go="barra"><span class="n">05</span><span class="t">La barra<span class="d">Los drinks de la casa.</span></span><span class="go">→</span></a>
-    <a href="#" data-go="botella"><span class="n">06</span><span class="t">Gira la botella<span class="d">A quien apunte la boquilla le toca el reto.</span></span><span class="go">→</span></a>
+    <a href="#" data-go="barra"><span class="n">04</span><span class="t">La barra<span class="d">Los drinks de la casa.</span></span><span class="go">→</span></a>
+    <a href="#" data-go="botella"><span class="n">05</span><span class="t">Gira la botella<span class="d">A quien apunte la boquilla le toca el reto.</span></span><span class="go">→</span></a>
   </div>
   <label class="check" style="margin-top:20px"><input type="checkbox" id="sob" ${S.sobrio?'checked':''}><span>Hoy no tomo (retos sin alcohol)</span></label>
   ${pie()}`;
@@ -768,48 +747,32 @@ VIEWS.inicio=()=>{
   $('#sob').onchange=e=>{S.sobrio=e.target.checked;save();log('modo_sobrio',S.sobrio?'on':'off');go('inicio')};
 };
 
-let filtro='todos', actual=null, rivalActual=null;
-function pool(){
-  return RETOS.filter(r=>(filtro==='todos'||r.cat===filtro)&&!(S.sobrio&&r.alcohol));
-}
+/* ===== RETOS: rápidos y sin hablar (data/retos.js). Uno a la vez, en grande. ===== */
+const RA=(window.RETOS_ANTRO||[]).filter(r=>r&&r.texto).map((r,i)=>({id:'ra'+i,texto:String(r.texto),p:Math.max(0,Number(r.puntos)||10)}));
+const NOCHE=12*3600e3;   /* cada reto suma puntos una vez por noche */
+let modoRetos='cartas', actual=null;
 function nuevoReto(){
-  const p=pool(); const sinHacer=p.filter(r=>!S.hechos.includes(r.id)&&(!actual||r.id!==actual.id));
-  const lista=sinHacer.length?sinHacer:p.filter(r=>!actual||r.id!==actual.id);
-  actual=lista[Math.floor(Math.random()*lista.length)]||p[0]; rivalActual=rival();
+  const op=RA.filter(r=>!actual||r.id!==actual.id);
+  actual=op[Math.floor(Math.random()*op.length)]||RA[0]||null;
 }
-let modoRetos='cartas';
-function segCtl(){return `<div class="seg" id="seg"><button data-m="cartas" class="${modoRetos==='cartas'?'on':''}">Cartas</button><button data-m="ruleta" class="${modoRetos==='ruleta'?'on':''}">Ruleta</button></div>`}
-function bindSeg(){$('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;modoRetos=b.dataset.m;go('retos')}}
 VIEWS.retos=()=>{
   nav('retos');
-  if(modoRetos==='ruleta'){modoRetos='cartas';return go('ruleta');}
-  if(!actual||!pool().some(r=>r.id===actual.id)) nuevoReto();
-  const r=actual, txt=emph(esc(r.x)).replace('{R}','<b>'+rivalActual+'</b>');
-  const num=String(RETOS.indexOf(r)+1).padStart(2,'0');
-  const premio='¿No lo haces? Pásale el reto a alguien de tu mesa.';
+  if(!actual) nuevoReto();
+  if(!actual){app.innerHTML=`${cabecera()}<p class="small">Agrega retos en data/retos.js</p>`;return;}
+  const r=actual;
   app.innerHTML=`${cabecera()}
-  ${segCtl()}
-  <div class="chips" id="chips">
-    ${['todos','mesa','entre','atrevido','retos'].map(c=>`<button class="chip ${filtro===c?'on':''}" data-c="${c}">${c==='todos'?'Todos':CATS[c]}</button>`).join('')}
-  </div>
-  <div class="deck"><div class="carta c-${r.cat}">
-    <div class="esq"><span>Nº ${num}</span><span>${CATS[r.cat]}</span></div>
-    <div class="tit">${esc(r.t)}</div>
-    <div class="txt">${txt}</div>
-    <div class="pie"><span style="max-width:62%">${premio}</span><span class="pts">+${r.p}</span></div>
-  </div></div>
-  <div class="row2">
-    <button class="btn btn-line" id="otro">Paso</button>
-    <button class="btn btn-gold" id="hecho">¡Hecho!</button>
-  </div>
-  <p class="small" style="text-align:center;margin-top:14px">${S.hechos.length} retos hechos esta noche</p>`;
-  bindSeg();
-  $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filtro=b.dataset.c;nuevoReto();go('retos')};
+  <div class="ra-carta"><div class="ra-k">Reto</div><div class="ra-txt">${esc(r.texto)}</div><div class="ra-pts">+${r.p}</div></div>
+  <div class="ra-acc">
+    <button class="btn btn-gold" id="hecho">¡Hecho! +${r.p}</button>
+    <button class="btn btn-line ra-shot" id="shot">${S.sobrio?'Agua':'Shot'}</button>
+    <button class="btn btn-line" id="otro">Otro reto</button>
+  </div>`;
   $('#otro').onclick=()=>{nuevoReto();go('retos')};
+  $('#shot').onclick=()=>{toast(S.sobrio?'Trago de agua y seguimos.':'¡Salud! Te tocó shot.');log('reto_shot',r.id);nuevoReto();go('retos')};
   $('#hecho').onclick=()=>{
-    if(!S.hechos.includes(r.id)){S.hechos.push(r.id);sumar(r.p,r.t)}else{toast('Ese ya lo habías hecho. Va otro.')}
-    log('reto',r.id+(r.cat==='entre'||/\{R\}/.test(r.x)?' vs mesa '+rivalActual:''));
-    nuevoReto(); go('retos');
+    S.retosHechos=S.retosHechos||{};
+    if(!S.retosHechos[r.id]||Date.now()-S.retosHechos[r.id]>NOCHE){S.retosHechos[r.id]=Date.now();sumar(r.p,'Reto')}else{toast('Ese ya lo hiciste hoy: no suma puntos.')}
+    log('reto',r.id); nuevoReto(); go('retos');
   };
 };
 
@@ -845,28 +808,6 @@ VIEWS.mesas=()=>{
     log('mesa_vs_mesa',vsReto.id+' vs mesa '+vsRival);
     vsReto=null; go('mesas');
   };
-};
-
-let tq=0,tbien=0,tresp=null;
-VIEWS.trivia=()=>{
-  nav('');
-  if(S.trivia!==null&&S.trivia!==undefined&&tq===0&&tresp===null){
-    app.innerHTML=`${cabecera()}<h1 class="h-lg">Trivia<br>tequilera</h1><p style="margin-top:14px;font-size:18px">Ya la hiciste: <b class="gold">${S.trivia} de ${TRIVIA.length}</b>.</p><button class="btn btn-gold" style="margin-top:24px" id="v">Volver</button>`;
-    $('#v').onclick=()=>go('inicio');return;
-  }
-  if(tq>=TRIVIA.length){
-    S.trivia=tbien;save();log('trivia',tbien+'/'+TRIVIA.length);
-    app.innerHTML=`${cabecera()}<h1 class="h-xl">${tbien} de ${TRIVIA.length}</h1><p style="margin-top:14px;font-size:16px;color:var(--muted)">${tbien>=6?'Sabes de tequila. Pásale el dato a tu mesa.':'Nada que una cata no arregle.'}</p><button class="btn btn-gold" style="margin-top:24px" id="v">Volver</button>`;
-    $('#v').onclick=()=>{tq=0;tbien=0;go('inicio')};return;
-  }
-  const P=TRIVIA[tq];
-  app.innerHTML=`${cabecera()}
-  <div class="cond gold" style="font-weight:700;font-size:18px">Pregunta ${tq+1} de ${TRIVIA.length}</div>
-  <h1 class="h-md" style="font-size:34px;margin-top:8px">${esc(P.q)}</h1>
-  <div id="ops" style="margin-top:12px">${P.o.map((o,i)=>`<button class="op ${tresp!==null?(i===P.a?'bien':(i===tresp?'mal':'')):''}" data-i="${i}" ${tresp!==null?'disabled':''}>${esc(o)}</button>`).join('')}</div>
-  ${tresp!==null?`<button class="btn btn-gold" style="margin-top:20px" id="sig">Siguiente</button>`:''}`;
-  if(tresp===null){$('#ops').onclick=e=>{const b=e.target.closest('.op');if(!b)return;tresp=+b.dataset.i;if(tresp===P.a){tbien++;sumar(5,'Trivia')}go('trivia')}}
-  else{$('#sig').onclick=()=>{tq++;tresp=null;go('trivia')}}
 };
 
 VIEWS.barra=()=>{
@@ -1269,9 +1210,9 @@ function endGame(e) {
   if (count < 1) { go('modes'); return; }
   const d = summaryData(), nm = p => escapeHtml(p || '—');
   let h = `<div class="rs-big"><div><b>${count}</b><span>cartas</span></div><div><b>${d.mins}</b><span>minutos</span></div><div><b>${groupCards}</b><span>para todos</span></div></div>`;
-  if (d.king && d.king[1].tragos > 0) h += `<div class="rs-award"><span class="em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4h13l-1.7 15.3a2 2 0 0 1-2 1.7H9.2a2 2 0 0 1-2-1.7z"/><path d="M6.3 10h11.4"/></svg></span><div><small>El más castigado</small><b>${nm(d.king[0])}</b><p>${d.king[1].tragos} ${UNI(d.king[1].tragos)} ${d.king[1].tragos === 1 ? 'tomado' : 'tomados'}</p></div></div>`;
-  if (d.star && d.star[1].cards > 0) h += `<div class="rs-award"><span class="em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg></span><div><small>Protagonista</small><b>${nm(d.star[0])}</b><p>Le salió en ${d.star[1].cards} ${d.star[1].cards === 1 ? 'carta' : 'cartas'}</p></div></div>`;
-  if (d.saved && d.rows.length > 1) h += `<div class="rs-award"><span class="em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><div><small>El más salvado</small><b>${nm(d.saved[0])}</b><p>Solo ${d.saved[1].tragos} ${UNI(d.saved[1].tragos)} ${d.saved[1].tragos === 1 ? 'tomado' : 'tomados'}</p></div></div>`;
+  if (d.king && d.king[1].tragos > 0) h += `<div class="rs-award"><div><small>El más castigado</small><b>${nm(d.king[0])}</b><p>${d.king[1].tragos} ${UNI(d.king[1].tragos)} ${d.king[1].tragos === 1 ? 'tomado' : 'tomados'}</p></div></div>`;
+  if (d.star && d.star[1].cards > 0) h += `<div class="rs-award"><div><small>Protagonista</small><b>${nm(d.star[0])}</b><p>Le salió en ${d.star[1].cards} ${d.star[1].cards === 1 ? 'carta' : 'cartas'}</p></div></div>`;
+  if (d.saved && d.rows.length > 1) h += `<div class="rs-award"><div><small>El más salvado</small><b>${nm(d.saved[0])}</b><p>Solo ${d.saved[1].tragos} ${UNI(d.saved[1].tragos)} ${d.saved[1].tragos === 1 ? 'tomado' : 'tomados'}</p></div></div>`;
   h += `<div class="rs-table">${d.rows.map(([p, s]) => `<div><span>${nm(p)}</span><span>${s.cards} ${s.cards === 1 ? "carta" : "cartas"} · ${s.tragos} ${UNI(s.tragos)}${s.pasos ? ` · ${s.pasos} paso${s.pasos > 1 ? 's' : ''}` : ''}</span></div>`).join('')}</div>`;
   h += `<p class="rs-note">Los tragos solo cuentan cuando tocaron «Lo tomó». Sin contar las cartas para todos.</p>`;
   document.getElementById('rsBody').innerHTML = h;

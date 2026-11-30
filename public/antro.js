@@ -331,10 +331,10 @@ function preguntarMural(src) {
   return new Promise(res => {
     let prev = ""; try { const k = 520, s = Math.min(1, k / Math.max(src.width, src.height)), m = document.createElement("canvas"); m.width = src.width * s; m.height = src.height * s; m.getContext("2d").drawImage(src, 0, 0, m.width, m.height); prev = m.toDataURL("image/jpeg", .75); } catch (e) {}
     const ov = document.createElement("div"); ov.className = "ov ov-mision"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
-    ov.innerHTML = pantallaReto({ eti: "Reto de la ruleta · Ruleta de Palma Blanca", ico: icono("camara"),
+    ov.innerHTML = pantallaReto({ eti: "Reto de la ruleta · Ruleta de Palma Blanca",
       centro: `<div class="big largo">¿Te late que tu foto salga en el mural de Palma Blanca?</div>
         ${prev ? `<img class="rl-prev" src="${prev}" alt="Tu foto">` : ""}
-        <p class="rl-nota">Súbela solo si todos los que salen están de acuerdo. Se borra sola en 24 horas.</p>`,
+        <p class="rl-nota">Solo si todos los de la foto están de acuerdo.</p>`,
       botones: `<button class="btn rl-b" data-m="si">Sí, súbela</button><button class="btn rl-b2" data-m="no">No</button>` });
     tm.appendChild(ov); lock(true); vib(20);
     ov.addEventListener("click", async e => {
@@ -378,7 +378,7 @@ VIEWS.muro = () => {
 VIEWS.foto = VIEWS.muro;
 
 /* «‹ Menú» en las pantallas del Modo Antro que no están en las pestañas de abajo */
-["mesas", "trivia", "barra", "botella"].forEach(v => {
+["mesas", "barra", "botella"].forEach(v => {
   const original = VIEWS[v]; if (typeof original !== "function") return;
   VIEWS[v] = function () {
     original.apply(this, arguments);
@@ -577,22 +577,6 @@ function ruedaSVG(sl) {
     <circle cx="160" cy="160" r="32" fill="${PAL.azul}" stroke="${PAL.dorado}" stroke-width="3"/>
     <rect x="130" y="130" width="60" height="60" fill="${PAL.hueso}" mask="url(#rlPalma)"/></svg>`;
 }
-/* Íconos de línea dorados (24×24, trazo 1.75, puntas redondas; estilo Lucide).
-   Corazón, llama, personas, diana y cámara siguen los trazos de Lucide (licencia ISC);
-   vaso tequilero y labios están dibujados aquí con el mismo estilo. */
-const ICONOS = {
-  shot: '<path d="M5.5 4h13l-1.7 15.3a2 2 0 0 1-2 1.7H9.2a2 2 0 0 1-2-1.7z"/><path d="M6.3 10h11.4"/>',
-  labios: '<path d="M2.5 12.2C4.6 8.2 7 6.5 9 6.5c1.3 0 2.2.6 3 1.5.8-.9 1.7-1.5 3-1.5 2 0 4.4 1.7 6.5 5.7-2.4 3.7-5.6 5.3-9.5 5.3s-7.1-1.6-9.5-5.3z"/><path d="M2.5 12.2c3.2.9 6.4 1.3 9.5 1.3s6.3-.4 9.5-1.3"/>',
-  corazon: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
-  llama: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
-  personas: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-  diana: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
-  camara: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>'
-};
-/* El ícono va dentro de un círculo con el color de la categoría; el trazo usa el color de texto de la categoría */
-const icono = (nombre, col) => { col = col || colorDe("shots");   /* rojo en besos, dorado en las demás */
-  return `<span class="rl-ico-c" style="background:${col.bg};color:${col.fg}"><svg class="rl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[nombre] || ICONOS.diana}</svg></span>`; };
-const iconoDe = c => icono(c.foto ? "camara" : ((CATS[c.categoria] || {}).icono || { shots: "shot", besos: "labios", contacto: "corazon", atrevidas: "llama", extranos: "personas", misiones: "diana" }[c.categoria]), colorDe(c.categoria));
 let rot = 0, girando = false, rafId = 0, SL = null;
 /* Para revisar la ruleta en pruebas */
 window.__ruletaPrueba = { armar: () => armarRuleta().map(s => s.c), opciones: OPC, minimos: MINIMOS, espacios: ESPACIOS, setUltima: id => { ultimaId = id; }, historial: [] };
@@ -601,14 +585,11 @@ VIEWS.ruleta = () => {
   if (!SL) SL = armarRuleta();
   app.innerHTML = `${cabecera()}
     <h1 class="h-lg rl-titulo">Ruleta</h1>
-    <p style="margin-top:8px;font-size:14.5px;color:var(--muted);line-height:1.5">Shots, besos, retos y misiones. En cada giro se barajean ${ESPACIOS} retos nuevos: gira y haz lo que salga.</p>
     <div class="rl-wrap rl-hot" id="rlWrap">
       <svg class="rl-flecha" id="flecha" viewBox="0 0 36 44" aria-hidden="true"><path d="M3 3 H33 L18 41 Z" fill="${PAL.dorado}" stroke="${PAL.azul}" stroke-width="3" stroke-linejoin="round"/></svg>
       ${ruedaSVG(SL)}
     </div>
-    <button class="btn btn-gold rl-girar" id="girar">Girar</button>
-    <p class="small" style="text-align:center;margin-top:12px">${S.sobrio ? "Modo sin alcohol: los shots se cambian por agua." : "¿No quieres hacer el reto? Dale a «Shot» y te lo tomas. Aquí nadie hace nada que no quiera."}</p>
-    <p class="legal-antro" style="text-align:center">Solo mayores de 18 años. Disfruta con responsabilidad.</p>`;
+    <button class="btn btn-gold rl-girar" id="girar">Girar</button>`;
   $("#girar").onclick = girar; $("#rsvg2").onclick = girar;
 };
 /* Barajeo: las rebanadas cambian varias veces antes de quedar las nuevas */
@@ -697,13 +678,12 @@ const tamTexto = t => t.length > 80 ? " muylargo" : t.length > 34 ? " largo" : "
    centrados en el espacio libre; botones abajo, todos del mismo ancho. */
 function pantallaReto(o) {
   const col = o.col || colorDe("shots");
-  return `<div class="rl-centro">${logoHTML()}<div class="eti rl-eti" style="background:${col.bg};color:${col.fg}">${esc(o.eti)}</div>${o.ico || ""}${o.centro}</div>
-    <div class="acc2" id="acc"${o.ocultarBotones ? " hidden" : ""}>${o.botones}</div>
-    <div class="rl-juego">Es un juego de Tequila Palma Blanca · Solo +18</div>`;
+  return `<div class="rl-centro">${logoHTML()}<div class="eti rl-eti" style="background:${col.bg};color:${col.fg}">${esc(o.eti)}</div>${o.centro}</div>
+    <div class="acc2" id="acc"${o.ocultarBotones ? " hidden" : ""}>${o.botones}</div>`;
 }
 const etiDe = c => `${(CATS[c.categoria] || {}).nombre || "Ruleta"} · Ruleta de Palma Blanca`;
 function pantallaFinal(ov, titulo, sub, fiesta) {
-  ov.innerHTML = pantallaReto({ eti: "Pickup line · Ruleta de Palma Blanca", col: colorDe("misiones"), ico: icono("shot", colorDe("shots")),
+  ov.innerHTML = pantallaReto({ eti: "Pickup line · Ruleta de Palma Blanca", col: colorDe("misiones"),
     centro: `<div class="big${tamTexto(titulo)}">${esc(titulo)}</div>${sub ? `<div class="ins">${esc(sub)}</div>` : ""}`,
     botones: `<button class="btn rl-b" data-r="otra">Girar otra vez</button><button class="btn rl-b2" data-r="cerrar">Cerrar</button>` });
   if (fiesta) celebrar(); vib(fiesta ? [300, 100, 300, 100, 600] : [200, 80, 200]);
@@ -720,7 +700,9 @@ function resultado(c) {
   let centro, botones;
   if (pickup) {
     const linea = lineaNueva();
-    centro = `<div class="rl-regla">${esc(titulo)}</div><div class="big rl-linea${tamTexto(linea)}" id="rlLinea">${esc(linea)}</div>`;
+    centro = `<div class="rl-regla">Dile esto a la persona más guapa del antro</div>
+      <div class="big rl-linea${tamTexto(linea)}" id="rlLinea">${esc(linea)}</div>
+      <div class="rl-regla-chica">${S.sobrio ? "Te da su número: toda tu mesa brinda. Te rechaza: tú tomas agua." : "Te da su número: toda tu mesa toma. Te rechaza: tú tomas."}</div>`;
     botones = `<button class="btn rl-b" data-r="si">Me dio su número</button><button class="btn rl-b2" data-r="no">Me rechazó</button>
       <button class="btn rl-b2" data-r="linea" id="rlOtraLinea">Otra línea</button>${shot}`;
   } else {
@@ -728,7 +710,7 @@ function resultado(c) {
     const prim = c.foto ? "Tomar foto" : mision ? "¡Misión cumplida!" : "¡Hecho!";
     botones = `<button class="btn rl-b" data-r="ok">${esc(prim)}</button>${shot}${otra}`;
   }
-  ov.innerHTML = pantallaReto({ eti: etiDe(c), col: colorDe(c.categoria), ico: iconoDe(c), centro, botones, ocultarBotones: !!c.segundos });
+  ov.innerHTML = pantallaReto({ eti: etiDe(c), col: colorDe(c.categoria), centro, botones, ocultarBotones: !!c.segundos });
   tm.appendChild(ov); lock(true);
   let t = null;
   if (c.segundos) {

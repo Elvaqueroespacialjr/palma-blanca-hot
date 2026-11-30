@@ -16,6 +16,7 @@ En vivo (cuando la publiques): https://palma-blanca-hot.netlify.app
 |---|---|
 | **Opciones de la ruleta** (texto, emoji, categoría, peso, mínimos) | `public/data/ruleta.js` |
 | **Pickup lines** | `public/data/pickup-lines.js` |
+| **Retos de la pestaña RETOS** | `public/data/retos.js` |
 | Estilos y casi toda la app | `public/index.html` |
 | Código de la ruleta, selfie y muro | `public/antro.js` / `public/antro.css` |
 | Cartas de La Peda (incluye el modo Hot) | `public/lapeda-data.js` |

@@ -16,6 +16,6 @@ window.PICKUP_LINES = [
   "«Te vi y tenía que venir a conocerte»",
   "«Oye, disculpa, estás guapísima y tenía que hablarte»",
   "«Vi que eras muy penosa para saludarme, entonces yo te ayudo»",
-  "Dile que lees las palmas, tómale la mano y dile: «Te veo en un futuro... conmigo»",
+  "Lee su palma y dile: «Te veo en un futuro… conmigo»",
   "«Si me haces reír, te doy mi número»"
 ];
