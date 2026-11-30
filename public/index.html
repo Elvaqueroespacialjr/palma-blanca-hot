@@ -584,6 +584,7 @@ h2{font-family:var(--f-brand);font-weight:400;font-size:28px;margin:0;letter-spa
         <button data-go="ruleta">Ruleta</button>
         <button data-go="retos">Retos</button>
         <button data-go="muro">Muro</button>
+        <button data-go="ranking">Ranking</button>
         <button data-go="inicio">Menú</button>
       </div></nav>
       <div class="toast" id="tm-toast" role="status"></div>
@@ -721,7 +722,7 @@ function cabecera(){return `<div class="top"><img src="${ASSET.logo}" alt="Palma
 function pie(){return `<div class="pie-legal"><b>EVITE EL EXCESO</b><br>Si tomas, no manejes. Pide tu agua en la barra.<br><span class="by"><button type="button" class="legal-link" data-privacidad style="color:inherit">Aviso de privacidad</button> · <button type="button" class="legal-link" data-terminos style="color:inherit">Términos</button><br>Hecho por <img src="${ASSET.astertap}" alt=""> AsterTap</span></div>`}
 function nav(on){const t=$('#tm-tabs');t.hidden=false;t.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.go===on))}
 $('#tm-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)});
-function sumar(p,motivo){S.puntos+=p;save();toast('+'+p+' pts · '+motivo)}
+function sumar(p,motivo){S.puntos+=p;save();toast('+'+p+' pts · '+motivo);if(window.pbRankingSync)window.pbRankingSync()}
 
 /* ===== PANTALLAS ===== */
 function go(v){window.scrollTo(0,0);(VIEWS[v]||VIEWS.inicio)();}

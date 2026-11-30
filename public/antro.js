@@ -29,6 +29,18 @@ function tone(freq, dur, type, vol, delay) {
     o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.03);
   } catch (e) {}
 }
+/* =====================================================================
+   RANKING de la noche (por persona). Los puntos se reinician 12 h después
+   de empezar la noche; el servidor también borra a cada quien a las 12 h.
+   ===================================================================== */
+const NOCHE_RK = 12 * 60 * 60 * 1000;
+if (!S.nocheInicio || Date.now() - S.nocheInicio > NOCHE_RK) { S.puntos = 0; S.ruletaHechos = []; S.retosHechos = {}; S.nocheInicio = Date.now(); save(); }
+let rkEnvio = null;
+async function enviarRanking() {
+  if (!S.nombre || !(S.puntos > 0) || !S.device) return;
+  try { await fetch(BASE + "/api/ranking", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ dispositivo: S.device, nick: S.nombre, puntos: S.puntos }) }); } catch (e) {}
+}
+window.pbRankingSync = () => { clearTimeout(rkEnvio); rkEnvio = setTimeout(enviarRanking, 1200); };
 const PASO = ["Sin presión: pasar también se vale.", "Paso aceptado. Un trago de agua y seguimos.", "Nadie está obligado a tomar. ¡Siguiente!"];
 const passToast = () => toast(PASO[Math.floor(Math.random() * PASO.length)]);
 
@@ -377,6 +389,41 @@ VIEWS.muro = () => {
 };
 VIEWS.foto = VIEWS.muro;
 
+/* ---------- Pestaña RANKING: se actualiza sola cada 5 s ---------- */
+let rkTimer = null, rkData = null;
+async function cargarRanking() {
+  try {
+    const r = await fetch(BASE + "/api/ranking?yo=" + encodeURIComponent(S.device || ""), { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    rkData = await r.json();
+  } catch (e) { if (!rkData) rkData = { error: true }; }
+  pintarRanking();
+}
+const filaRk = f => `<div class="rk-fila${f.pos <= 3 ? " podio" : ""}${f.tu ? " yo" : ""}"><span class="rk-pos">${f.pos}</span><span class="rk-nick">${esc(f.nick)}${f.tu ? " · tú" : ""}</span><span class="rk-pts">${f.puntos}</span></div>`;
+function pintarRanking() {
+  const box = $("#rk"); if (!box) return;
+  if (!rkData) { box.innerHTML = `<p class="rk-vacio">Cargando…</p>`; return; }
+  if (rkData.error) { box.innerHTML = `<p class="rk-vacio">Sin señal. Reintentando…</p>`; return; }
+  const L = rkData.ranking || [];
+  if (!L.length) { box.innerHTML = `<p class="rk-vacio">Nadie tiene puntos todavía.<br>¡Gira la ruleta!</p>`; return; }
+  box.innerHTML = L.map(filaRk).join("") + (rkData.tu && !L.some(f => f.tu) ? `<div class="rk-sep">···</div>${filaRk(rkData.tu)}` : "");
+}
+VIEWS.ranking = () => {
+  nav("ranking"); clearInterval(rkTimer);
+  app.innerHTML = `${cabecera()}
+    <h1 class="h-lg">Ranking</h1>
+    ${S.nombre ? "" : `<form class="rk-unir" id="rkUnir"><input id="rkNick" type="text" maxlength="15" autocomplete="nickname" placeholder="Tu apodo" aria-label="Tu apodo"><button class="btn btn-gold" type="submit">Entrar</button></form>`}
+    <div class="rk" id="rk"></div>`;
+  const f = $("#rkUnir");
+  if (f) f.onsubmit = async e => {
+    e.preventDefault(); const n = $("#rkNick").value.replace(/\s+/g, " ").trim().slice(0, 15); if (!n) { $("#rkNick").focus(); return; }
+    S.nombre = n; save(); await enviarRanking(); VIEWS.ranking();
+  };
+  pintarRanking();
+  enviarRanking().then(cargarRanking);
+  rkTimer = setInterval(() => { if (!$("#rk")) { clearInterval(rkTimer); return; } if (document.visibilityState === "visible") cargarRanking(); }, 5000);
+};
+
 /* «‹ Menú» en las pantallas del Modo Antro que no están en las pestañas de abajo */
 ["mesas", "barra", "botella"].forEach(v => {
   const original = VIEWS[v]; if (typeof original !== "function") return;
@@ -417,15 +464,22 @@ VIEWS.selfie = () => {
   app.innerHTML = `<img src="${ASSET.logo}" alt="Palma Blanca" style="height:44px;width:auto"><p class="legal-antro" style="margin-top:20px">Solo mayores de 18 años. Disfruta con responsabilidad.</p>`;
   camara({ titulo: "Tómate una selfie", sub: "Entrada al Modo Antro", nota: "Va al muro de la noche y se borra sola en 24 horas.", facing: "user", cancelTxt: "Entrar sin foto",
     usarTxt: "Usar esta selfie",
-    onFoto: src => { entrar(); toast("Subiendo tu selfie al muro…"); publicar(src, "selfie").then(r => toast(r.ok ? "Tu selfie ya está en el muro." : "No se pudo subir tu selfie. Puedes intentarlo desde el muro.")); },
+    onFoto: src => { entrar().then(() => { toast("Subiendo tu selfie al muro…"); publicar(src, "selfie").then(r => toast(r.ok ? "Tu selfie ya está en el muro." : "No se pudo subir tu selfie. Puedes intentarlo desde el muro.")); }); },
     onCancel: () => entrar(),
     atrasTxt: "‹ Atrás", onAtras: () => go("edad") });
 };
-/* Después de la selfie (o sin ella) se entra directo a la ruleta: sin nickname ni número de mesa */
+/* Después de la selfie (o sin ella) se entra directo a la ruleta y se pide el apodo para el ranking */
+async function pedirApodo() {
+  if (S.nombre) return;
+  const n = await avisar("<b>¿Cómo te dicen?</b><br>Así sales en el ranking.", "Listo", "Ahora no",
+    `<input type="text" maxlength="15" autocomplete="nickname" placeholder="Tu apodo" aria-label="Tu apodo">`);
+  if (n && n.trim()) { S.nombre = n.replace(/\s+/g, " ").trim().slice(0, 15); save(); window.pbRankingSync(); }
+}
 function entrar() {
   S.registrado = true; save();
   log("registro", "", { selfie: true }); flush();
   go("ruleta");
+  return pedirApodo();
 };
 VIEWS.registro = () => {
   $("#tm-tabs").hidden = true;

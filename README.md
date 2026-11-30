@@ -7,6 +7,7 @@ En vivo (cuando la publiques): https://palma-blanca-hot.netlify.app
 ## Secciones
 - **La Peda**: juego de cartas (Pre, Peda, After, Mixta y Hot).
 - **Modo Antro**: selfie, **ruleta** (8 espacios que se barajean en cada giro, misiones y pickup lines), retos, muro de fotos (se borran a las 24 h), trivia, la barra y gira la botella.
+- **Ranking** de la noche por persona (pestaña RANKING): suma los puntos de ruleta, retos y misiones; se actualiza cada 5 s y cada quien se borra a las 12 h. Es uno solo para todo el sitio, igual que el muro.
 - Estadísticas para el staff: `#estadisticas` (pide el PIN del staff).
 
 (Sin Drinks, «¿A ver qué te toca?» ni Blind Date, a diferencia de la app normal.)
@@ -22,7 +23,7 @@ En vivo (cuando la publiques): https://palma-blanca-hot.netlify.app
 | Cartas de La Peda (incluye el modo Hot) | `public/lapeda-data.js` |
 | Aviso de privacidad, términos y bases de la rifa | `public/privacidad-data.js` |
 | Fotos y logos | `public/img/` (el nombre lleva una huella; si cambias una foto, cámbiale el nombre) |
-| Funciones del servidor (muro, premios, estadísticas) | `netlify/functions/` |
+| Funciones del servidor (muro, ranking, premios, estadísticas) | `netlify/functions/` |
 
 ## Secretos (NO van en este repositorio)
 En Netlify → Project configuration → Environment variables:
