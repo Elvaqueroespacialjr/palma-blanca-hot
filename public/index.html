@@ -447,8 +447,8 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
 #tm .tabs button{border:0}
 #tm .rueda-wrap,#tm .bot-wrap{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #tm .ov{overscroll-behavior:contain;touch-action:manipulation}
-#tm .bot-wrap{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:22px auto 22px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;cursor:pointer;background:radial-gradient(closest-side,rgba(47,91,211,.25),transparent)}
-#tm .bot-wrap img{height:calc(min(300px,78vw)*.9);width:auto;max-width:none;transition:transform 3s cubic-bezier(.12,.67,.1,1);will-change:transform;pointer-events:none}
+#tm .bot-wrap{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:24px auto;border-radius:50%;border:1px dashed rgba(201,164,106,.5);display:grid;place-items:center;cursor:pointer}
+#tm .bot-wrap img{height:calc(min(300px,78vw)*.9);width:auto;max-width:none;transition:transform 2.4s cubic-bezier(.12,.67,.1,1);will-change:transform;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#tm .bot-wrap img{transition-duration:.3s}#tm #rueda{transition-duration:.4s}}
 
 /* Íconos dentro de botones (Lucide, línea delgada) */
@@ -640,7 +640,6 @@ const CONFIG = {
   evento: 'Palma Blanca · Modo Antro',
   fechaCorta: '',
   mesas: 40,                 // número de mesas con sticker / QR
-  minutosEntreShots: 15,     // tope: un shot de la ruleta cada X minutos por persona
   instagram: 'palma_blanca_tequila',
   endpoint: (window.PB_API_BASE||'')+'/api/eventos'  // datos anónimos de uso (Netlify)
 };

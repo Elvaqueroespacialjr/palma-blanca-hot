@@ -20,23 +20,27 @@
 #tm .selfie-mini canvas{width:100%;height:100%;display:block}
 #tm .link-btn{background:none;border:0;padding:6px 0 0;color:var(--gold);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
-/* Ruleta */
-#tm .rl-wrap{position:relative;width:min(360px,88vw,50dvh);margin:30px auto 20px}
-#tm .rl-wrap svg#rsvg2{display:block;width:100%;height:auto;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 14px 28px rgba(0,0,0,.45))}
+/* Ruleta: plana, azul marino y dorado mate, sin sombras */
+#tm .rl-wrap{position:relative;width:min(344px,86vw,48dvh);margin:32px auto 24px}
+#tm .rl-wrap svg#rsvg2{display:block;width:100%;height:auto;cursor:pointer;touch-action:manipulation}
 #tm #rueda2{transform-origin:160px 160px;will-change:transform}
-#tm .rl-oro{filter:drop-shadow(0 0 4px rgba(255,214,90,.95))}
-#tm .cam-acts .row2 .btn{font-size:18px}
-#tm .rl-flecha{position:absolute;left:50%;top:-18px;width:36px;height:44px;transform:translateX(-50%);transform-origin:50% 15%;z-index:2;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+#tm .cam-acts .row2 .btn{font-size:16px}
+#tm .rl-flecha{position:absolute;left:50%;top:-12px;width:16px;height:48px;transform:translateX(-50%);transform-origin:50% 20%;z-index:2}
 #tm .rl-flecha.tic{animation:rltic .12s ease-out}
-@keyframes rltic{40%{transform:translateX(-50%) rotate(-16deg)}}
-#tm .ov .acc2{display:flex;flex-direction:column;gap:10px;margin-top:auto;padding-top:20px}
+@keyframes rltic{40%{transform:translateX(-50%) rotate(-12deg)}}
+#tm .rl-girar{background:var(--gold);color:var(--navy)}
+#tm .rl-wrap.barajeo svg#rsvg2{animation:rlbaraja .17s ease-in-out infinite alternate}
+@keyframes rlbaraja{from{transform:scale(.98)}to{transform:scale(1.02)}}
+@media (prefers-reduced-motion:reduce){#tm .rl-wrap.barajeo svg#rsvg2{animation:none}}
+#tm .ov .acc2{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:24px}
 #tm .ov .acc2[hidden]{display:none}
 #tm .ov .acc2 .btn{min-height:56px}
-#tm .ov-oro{background:radial-gradient(120% 85% at 50% 18%,#fff6d6 0,#ecd08f 32%,#c9a46a 62%,#8f6d3a 100%);color:#0f1d3a}
-#tm .ov-oro .big{font-size:clamp(56px,17vw,80px);text-shadow:0 2px 0 rgba(255,246,214,.6)}
-#tm .oro-flash{position:fixed;inset:0;z-index:35;pointer-events:none;background:radial-gradient(circle at 50% 40%,#fffbe8 0,#e9c97f 40%,rgba(201,164,106,0) 80%);animation:oroflash 1.3s ease-out forwards}
-@keyframes oroflash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
-#tm .conf2{position:fixed;top:-24px;z-index:36;width:9px;height:15px;border-radius:2px;pointer-events:none;animation-name:caer;animation-timing-function:cubic-bezier(.25,.6,.4,1);animation-fill-mode:forwards}
+/* Premios: dorado mostaza plano */
+#tm .ov-oro{background:#B8892B;color:#0f1d3a}
+#tm .ov-oro .big{font-size:56px}
+#tm .oro-flash{position:fixed;inset:0;z-index:101;pointer-events:none;background:#c9a46a;animation:oroflash 1s ease-out forwards}
+@keyframes oroflash{0%{opacity:0}12%{opacity:.5}100%{opacity:0}}
+#tm .conf2{position:fixed;top:-24px;z-index:102;width:8px;height:16px;border-radius:2px;pointer-events:none;animation-name:caer;animation-timing-function:cubic-bezier(.25,.6,.4,1);animation-fill-mode:forwards}
 @keyframes caer{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
 
 /* Avisos y resultado de la foto */
@@ -70,80 +74,60 @@
 #tm .atras-antro .ico{width:16px;height:16px}
 
 
-/* ===== Ruleta: rojos y dorados ===== */
-#tm .rl-hot::before{content:"";position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(closest-side,rgba(226,54,75,.42),rgba(179,18,46,.18) 60%,transparent);z-index:0;pointer-events:none}
-#tm .rl-hot svg#rsvg2{position:relative;z-index:1;filter:drop-shadow(0 14px 28px rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(242,201,122,.25))}
-#tm .rl-girar{background:linear-gradient(135deg,#f2c97a,#c9a46a 45%,#b3122e 140%)}
-/* Barajeo antes de girar */
-#tm .rl-wrap.barajeo svg#rsvg2{animation:rlbaraja .17s ease-in-out infinite alternate}
-@keyframes rlbaraja{from{transform:scale(.97) rotate(-2deg)}to{transform:scale(1.03) rotate(2deg)}}
-/* Resultado */
-#tm .ov .big.largo{font-size:clamp(34px,10vw,48px);line-height:.98}
-#tm .ov-hot .eti{letter-spacing:.1em}
-#tm .ov .rl-mepaso{font-family:var(--f-sans);font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.12em;border-style:dashed!important}
-/* Misiones: pantalla grande con el logo, para enseñársela a la otra persona */
-#tm .ov-mision,#tm .ov-final{background:radial-gradient(120% 70% at 50% 0%,#7a0d22 0,#4e0919 45%,#1a0610 100%);color:#f6e7d6;text-align:center;align-items:center}
-#tm .ov-mision .eti,#tm .ov-final .eti{color:#f2c97a;letter-spacing:.14em}
-#tm .ov-mision .big,#tm .ov-final .big{font-size:clamp(36px,11vw,56px);line-height:1;text-wrap:balance;max-width:460px}
-#tm .ov-mision .big.largo{font-size:clamp(30px,8.6vw,44px)}
-#tm .ov-mision .acc2,#tm .ov-final .acc2{width:100%;max-width:460px}
-#tm .ov .rl-logo{height:clamp(64px,14vh,104px);width:auto;margin:0 auto 14px;display:block;filter:drop-shadow(0 4px 14px rgba(0,0,0,.4))}
-#tm .ov .rl-juego{font-size:12.5px;letter-spacing:.06em;opacity:.75;margin-top:12px}
-#tm .ov .rl-regla{font-size:15px;line-height:1.45;font-weight:600;max-width:420px;margin-top:10px;opacity:.92}
-#tm .ov .rl-linea{font-family:var(--f-sans);text-transform:none;font-size:clamp(34px,10vw,50px);line-height:1.05;margin:auto 0;padding:18px 0;color:#fff3c4}
-#tm .ov .rl-linea.swap{animation:pop .3s ease-out}
-#tm .ov .acc2 .btn:disabled{opacity:.45}
-@media (prefers-reduced-motion:reduce){#tm .rl-wrap.barajeo svg#rsvg2{animation:none}}
-
-/* Foto de reto y mural */
-#tm .ov .rl-prev{width:min(62vw,260px);max-height:30vh;object-fit:cover;border-radius:12px;border:3px solid #f2c97a;margin:14px auto 0;box-shadow:0 10px 26px rgba(0,0,0,.45)}
-#tm .post-tag{font-family:var(--f-sans);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#f2c97a;border:1px solid rgba(242,201,122,.5);border-radius:99px;padding:1px 8px;margin-right:auto;margin-left:8px;white-space:nowrap}
-
-/* Pantalla de reto (todas las categorías): contenido centrado entre la barra de arriba y los botones */
-#tm .ov.ov-mision{padding:calc(70px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom));align-items:stretch}
-#tm .ov-mision .rl-centro{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:560px;margin:0 auto;padding:4px 0 10px}
+/* ===== Pantallas grandes (reto, pickup, foto, Mesa vs Mesa): una sola base, plana ===== */
+#tm .ov.ov-mision{background:var(--navy);color:var(--cream);text-align:center;padding:calc(72px + env(safe-area-inset-top)) 24px calc(16px + env(safe-area-inset-bottom));align-items:stretch}
+#tm .ov-mision .rl-centro{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:560px;margin:0 auto;padding:8px 0}
 #tm .ov-mision .rl-centro>:first-child{margin-top:auto}
 #tm .ov-mision .rl-centro>:last-child{margin-bottom:auto}
-#tm .ov-mision .rl-logo{height:clamp(54px,10vh,92px);margin:0 auto 12px}
-#tm .ov-mision .eti{font-size:15px}
-#tm .ov-mision .big{margin-top:10px;font-size:clamp(38px,11vw,58px);line-height:1;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
-#tm .ov-mision .big.largo{font-size:clamp(30px,8.4vw,44px);line-height:1.02}
-#tm .ov-mision .big.muylargo{font-size:clamp(25px,6.8vw,36px);line-height:1.06}
-#tm .ov-mision .ins{margin:12px auto 0}
-#tm .ov-mision .cuenta{margin:8px 0 0;padding:0;font-size:clamp(110px,30vw,180px)}
-#tm .ov-mision .rl-nota{font-size:13px;opacity:.78;margin:10px 0 0;max-width:340px}
-#tm .ov-mision .acc2{flex:none;width:100%;max-width:460px;margin:0 auto;padding-top:14px;display:flex;flex-direction:column;gap:10px}
+#tm .ov .rl-logo{height:48px;width:auto;margin:0 auto 16px;display:block}
+#tm .ov-mision .eti.rl-eti{display:inline-block;padding:4px 16px;border-radius:var(--r);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;line-height:1.5;max-width:100%}
+#tm .ov-mision .big{margin-top:16px;font-family:var(--f-sans);font-weight:800;font-size:40px;line-height:1.05;text-transform:none;text-wrap:balance;overflow-wrap:anywhere;max-width:100%;color:var(--cream)}
+#tm .ov-mision .big.largo{font-size:28px;line-height:1.15}
+#tm .ov-mision .big.muylargo{font-size:20px;line-height:1.3}
+#tm .ov-mision .ins{margin:16px auto 0;font-size:16px;line-height:1.5;color:var(--cream)}
+#tm .ov-mision .cuenta{margin:8px 0 0;padding:0;font-family:var(--f-display);font-weight:400;font-size:160px;line-height:1}
+#tm .ov .cuenta.fin{font-size:96px}
+#tm .ov-mision .rl-nota{font-size:14px;opacity:.8;margin:16px 0 0;max-width:340px}
+#tm .ov-mision .acc2{flex:none;width:100%;max-width:460px;margin:0 auto;padding-top:16px;display:flex;flex-direction:column;gap:8px}
 #tm .ov-mision .acc2[hidden]{display:none}
-#tm .ov-mision .acc2 .btn{width:100%;min-height:54px;margin:0}
-#tm .ov .rl-b{background:#D4A85A;color:#2A0A10;border:0}
-#tm .ov .rl-b2{background:transparent;color:#F3E6D0;border:2px solid rgba(243,230,208,.85)}
-#tm .ov-mision .rl-juego{flex:none;text-align:center;margin-top:10px}
-#tm .ov-mision .eti{color:#D4A85A}
-#tm .ov-mision .rl-linea{margin:12px 0 0;padding:6px 0}
-#tm .ov-mision .rl-regla{margin-top:10px}
-#tm .ov-mision .big.rl-linea{font-size:clamp(32px,9vw,48px);line-height:1.04}
-#tm .ov-mision .big.rl-linea.largo{font-size:clamp(27px,7.4vw,40px)}
-#tm .ov-mision .big.rl-linea.muylargo{font-size:clamp(23px,6.2vw,33px)}
+#tm .ov-mision .acc2 .btn{width:100%;min-height:56px;margin:0}
+#tm .ov .rl-b{background:var(--gold);color:var(--navy);border:0}
+#tm .ov .rl-b2{background:transparent;color:var(--cream);border:1px solid rgba(239,232,216,.5)}
+#tm .ov .acc2 .btn:disabled{opacity:.45}
+#tm .ov .rl-sec{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tm .ov .rl-sec .btn:only-child{grid-column:1/-1}
+#tm .ov .rl-sec .btn:last-child:nth-child(odd){grid-column:1/-1}
+#tm .ov-mision .rl-regla{font-family:var(--f-sans);font-size:20px;font-weight:700;margin-top:16px;max-width:100%;text-wrap:balance}
+#tm .ov-mision .rl-regla-chica{font-family:var(--f-sans);font-weight:600;font-size:14px;opacity:.85;margin-top:16px;max-width:100%;text-wrap:balance}
+#tm .ov-mision .rl-linea{font-family:var(--f-sans);text-transform:none;color:var(--cream);margin:16px 0 0;padding:8px 0}
+#tm .ov-mision .big.rl-linea{font-size:40px;line-height:1.1}
+#tm .ov-mision .big.rl-linea.largo{font-size:28px;line-height:1.2}
+#tm .ov-mision .big.rl-linea.muylargo{font-size:20px;line-height:1.3}
+#tm .ov .rl-linea.swap{animation:pop .3s ease-out}
+#tm .ov .rl-prev{width:min(62vw,260px);max-height:30vh;object-fit:cover;border-radius:var(--r);border:1px solid var(--gold);margin:16px auto 0}
+#tm .post-tag{font-family:var(--f-sans);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(201,164,106,.5);border-radius:var(--r);padding:0 8px;margin-right:auto;margin-left:8px;white-space:nowrap}
 
-/* Pantalla de reto con colores de la marca: fondo azul marino; etiqueta e ícono con el color de la categoría */
-#tm .ov.ov-mision{background:radial-gradient(120% 70% at 50% 0%,#1c2f5c 0,#0F1D3A 50%,#0b1630 100%);color:#EFE8D8}
-#tm .ov-mision .eti.rl-eti{display:inline-block;padding:5px 14px;border-radius:999px;font-size:14px;letter-spacing:.1em;line-height:1.3;max-width:100%;box-shadow:0 0 0 1px rgba(239,232,216,.28)}
-#tm .ov .rl-b{background:#C9A46A;color:#0F1D3A}
-#tm .ov .rl-b2{color:#EFE8D8;border-color:rgba(239,232,216,.85)}
-#tm .ov-mision .rl-linea{color:#EFE8D8}
-
-/* Paleta de la marca en la pantalla del reto */
-#tm .ov.ov-mision{background:radial-gradient(120% 70% at 50% 0%,#1c2f5c 0,#0F1D3A 50%,#0b1630 100%);color:#EFE8D8}
-#tm .ov-mision .big,#tm .ov-mision .rl-linea,#tm .ov-mision .rl-regla,#tm .ov-mision .ins{color:#EFE8D8}
-#tm .ov .rl-b{background:#D4AF6A;color:#0F1D3A}
-#tm .ov .rl-b2{color:#EFE8D8;border-color:rgba(239,232,216,.85)}
-#tm .rl-girar{background:#D4AF6A;color:#0F1D3A}
-#tm .rl-hot::before{background:radial-gradient(closest-side,rgba(212,175,106,.22),rgba(212,175,106,.06) 60%,transparent)}
-#tm .rl-hot svg#rsvg2{filter:drop-shadow(0 14px 28px rgba(0,0,0,.5))}
-
-#tm .ov-mision .rl-regla{font-family:var(--f-sans);font-size:clamp(16px,5vw,21px);font-weight:700;letter-spacing:.01em;margin-top:14px;max-width:100%;text-wrap:balance}
-#tm .ov-mision .rl-regla-chica{font-family:var(--f-sans);font-weight:600;font-size:clamp(13px,4vw,17px);letter-spacing:.01em;opacity:.85;margin-top:12px;max-width:100%;text-wrap:balance}
-#tm .ov-mision .eti.rl-eti{margin-top:4px}
+/* ===== Pantalla del reto: se pinta completa del color de su tipo, de abajo hacia arriba =====
+   Cubre el 100% (también la franja de arriba y la de abajo del celular) y queda encima de la barra. */
+#tm .ov.ov-reto{z-index:100;background:transparent;color:var(--fg,#efe8d8);animation:none;isolation:isolate;
+  padding:calc(24px + env(safe-area-inset-top)) 24px calc(16px + env(safe-area-inset-bottom))}
+#tm .ov-reto::before{content:"";position:fixed;inset:-2px;z-index:-1;background:var(--reto);transform-origin:50% 100%;animation:retoLlena .42s cubic-bezier(.22,.8,.3,1) both}
+#tm .ov-reto .rl-centro,#tm .ov-reto .acc2{animation:retoEntra .32s ease-out .34s both}
+@keyframes retoLlena{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes retoEntra{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#tm .ov-reto .eti.rl-eti{background:transparent!important;color:inherit!important;border:1px solid currentColor;opacity:.85}
+#tm .ov-reto .big{font-family:var(--f-display);font-weight:400;text-transform:uppercase;letter-spacing:.01em;color:inherit;font-size:72px;line-height:.95}
+#tm .ov-reto .big.largo{font-size:56px;line-height:.95}
+#tm .ov-reto .big.muylargo{font-size:40px;line-height:1}
+#tm .ov-reto .big.rl-linea{font-family:var(--f-sans);text-transform:none;font-weight:800;font-size:28px;line-height:1.2}
+#tm .ov-reto .big.rl-linea.largo,#tm .ov-reto .big.rl-linea.muylargo{font-size:20px;line-height:1.3}
+#tm .ov-reto .rl-si{margin-top:16px;font-size:16px;font-weight:600;opacity:.9}
+#tm .ov-reto .ins,#tm .ov-reto .rl-regla,#tm .ov-reto .rl-regla-chica,#tm .ov-reto .rl-linea{color:inherit}
+#tm .ov-reto .rl-logo{height:40px}
+#tm .ov-reto .rl-b{background:var(--cream);color:var(--navy)}
+#tm .ov-reto .rl-b2{color:inherit;border-color:currentColor;opacity:.9}
+#tm .ov-reto.osc .rl-b{background:var(--navy);color:var(--cream)}
+@media (prefers-reduced-motion:reduce){#tm .ov-reto::before{animation:none}#tm .ov-reto .rl-centro,#tm .ov-reto .acc2{animation:retoEntra .01s both}}
 
 /* Pestaña RETOS: un reto a la vez, en grande */
 #tm .ra-carta{margin-top:18px;min-height:46dvh;border:2px solid #D4AF6A;border-radius:18px;background:#0F1D3A;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 20px;gap:14px}
@@ -171,4 +155,4 @@
 #tm .rk-unir input{height:54px;border-radius:10px;border:2px solid #D4AF6A;background:#0F1D3A;color:#EFE8D8;padding:0 14px;font-size:17px;min-width:0}
 #tm .rk-unir .btn{min-height:54px;padding:0 18px}
 #tm .rk-antro{display:inline-block;margin-top:8px;background:#D4AF6A;color:#0F1D3A;font-family:var(--f-sans);font-weight:800;font-size:16px;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:4px 14px}
-#tm .bt-sub{margin-top:6px;font-family:var(--f-sans);font-weight:700;font-size:20px;text-transform:uppercase;color:#D4AF6A;letter-spacing:.04em}
+#tm .bt-sub{margin-top:8px;font-family:var(--f-sans);font-weight:600;font-size:16px;color:var(--muted)}
