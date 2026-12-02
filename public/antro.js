@@ -51,7 +51,7 @@ async function enviarRanking() {
   try { await fetch(BASE + "/api/ranking", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ antro: antroActual(), dispositivo: S.device, nick: S.nombre, puntos: S.puntos }) }); } catch (e) {}
 }
 window.pbRankingSync = () => { clearTimeout(rkEnvio); rkEnvio = setTimeout(enviarRanking, 1200); };
-const PASO = ["Sin presión: pasar también se vale.", "Paso aceptado. Un trago de agua y seguimos.", "Nadie está obligado a tomar. ¡Siguiente!"];
+const PASO = ["Sin presión: pasar también se vale.", "Paso aceptado. Un trago de agua y seguimos.", "Nadie está obligado a tomar. Siguiente."];
 const passToast = () => toast(PASO[Math.floor(Math.random() * PASO.length)]);
 
 function cargar(src) { return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; }); }
@@ -77,7 +77,7 @@ function avisar(texto, siTxt, noTxt, extraHTML) {
 function camara(o) {
   let stream = null, face = o.facing || "user", shot = null, alive = true;
   const ov = document.createElement("div"); ov.className = "cam"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
-  ov.innerHTML = `<div class="cam-top">${o.onAtras ? `<button type="button" class="atras-antro" data-c="atras">${PBI("chevron-left")}${esc(String(o.atrasTxt || "Atrás").replace(/^‹\s*/, ""))}</button>` : ""}${o.sub ? `<div class="cond gold cam-k">${esc(o.sub)}</div>` : ""}<h1 class="h-lg">${esc(o.titulo)}</h1>${o.nota ? `<p class="small" style="margin-top:6px">${esc(o.nota)}</p>` : ""}</div>
+  ov.innerHTML = `<div class="cam-top">${o.onAtras ? `<button type="button" class="atras-antro" data-c="atras">${PBI("chevron-left")}${esc(String(o.atrasTxt || "Atrás").replace(/^‹\s*/, ""))}</button>` : ""}${o.sub ? `<div class="cond gold cam-k">${esc(o.sub)}</div>` : ""}<h1 class="h-lg">${esc(o.titulo)}</h1>${o.nota ? `<p class="small" style="margin-top:8px">${esc(o.nota)}</p>` : ""}</div>
     <div class="cam-view"><video playsinline muted autoplay></video><canvas hidden></canvas><div class="cam-msg" hidden></div></div>
     <div class="cam-acts"></div>`;
   tm.appendChild(ov); lock(true);
@@ -240,7 +240,7 @@ function verResultado(r) {
   } else
   ov.innerHTML = `<div class="aviso-c res-foto">
     ${url ? `<img src="${url}" alt="Tu foto con el marco de Palma Blanca">` : ""}
-    <p>${r.ok ? "<b>¡Ya está en el mural!</b> Se borra sola en 24 horas, o antes si tú la borras." : "No se pudo subir al muro. Revisa tu señal e inténtalo otra vez. Mientras, puedes compartirla desde tu cel."}</p>
+    <p>${r.ok ? "<b>Ya está en el mural.</b> Se borra sola en 24 horas, o antes si tú la borras." : "No se pudo subir al muro. Revisa tu señal e inténtalo otra vez. Mientras, puedes compartirla desde tu cel."}</p>
     ${url ? `<button class="btn btn-gold" data-a="share">Compartir en tu historia</button>` : ""}
     <div class="row2">${r.ok ? `<button class="btn btn-line" data-a="muro">Ver el mural</button>` : url ? `<a class="btn btn-line" href="${url}" download="palma-blanca.jpg" data-a="save">Guardar</a>` : ""}<button class="btn btn-line" data-a="x"${!r.ok && !url ? ' style="grid-column:1/-1"' : ""}>Cerrar</button></div>
   </div>`;
@@ -273,7 +273,7 @@ function pintarMuro() {
   if (muroData === null) return;
   const now = Date.now() + muroSkew, mine = tokens();
   const list = muroData.filter(f => f.exp > now);
-  if (!list.length) { box.innerHTML = `<div class="muro-vacio"><b>Todavía no hay fotos</b><span>Sé el primero en subir una. Se borra sola en 24 horas.</span></div>`; return; }
+  if (!list.length) { box.innerHTML = `<div class="muro-vacio"><b>Todavía no hay fotos</b><span>Sube la primera.</span></div>`; return; }
   box.innerHTML = list.map(f => `<article class="post">
       <div class="post-h"><b>${esc(nombreFoto(f.nick, f.tipo))}</b>${f.tipo === "ruleta" && f.nick && f.nick !== "Anónimo" ? `<span class="post-tag">${ETIQUETA.ruleta}</span>` : ""}<span>${hace(now - f.ts)}</span></div>
       <img src="${esc(BASE + f.url)}" alt="${esc(nombreFoto(f.nick, f.tipo))} en el muro de Palma Blanca" loading="lazy" decoding="async">
@@ -290,7 +290,7 @@ async function cargarMuro(silencioso) {
     pintarMuro();
   } catch (e) {
     if (!silencioso || muroData === null) box.innerHTML = BASE
-      ? `<div class="muro-vacio"><b>El muro vive en la app completa</b><span>Desde este link no se pueden ver ni subir fotos. Ábrelo aquí y sigue jugando.</span><a class="btn btn-gold" style="margin-top:10px" href="${BASE}/#antro" target="_blank" rel="noopener">Abrir el muro</a></div>`
+      ? `<div class="muro-vacio"><b>El muro vive en la app completa</b><span>Desde este link no se pueden ver ni subir fotos. Ábrelo aquí y sigue jugando.</span><a class="btn btn-gold" style="margin-top:8px" href="${BASE}/#antro" target="_blank" rel="noopener">Abrir el muro</a></div>`
       : `<div class="muro-vacio"><b>No se pudo cargar el muro</b><span>Revisa tu señal. Volvemos a intentar en un momento.</span></div>`;
   }
 }
@@ -383,9 +383,9 @@ VIEWS.muro = () => {
   nav("muro"); clearInterval(muroTimer); clearInterval(muroTick);
   app.innerHTML = `${cabecera()}
     <h1 class="h-lg">El muro</h1>
-    <p style="margin-top:10px;font-size:15px;color:var(--muted);line-height:1.5">Las fotos de la noche, con su marco. Cada una se borra sola 24 horas después de subirse.</p>
-    <p class="legal-antro" style="margin-top:6px">Registramos datos anónimos de uso (sin nombres ni teléfonos). <button type="button" class="link-btn" data-privacidad style="font-size:inherit;padding:0">Aviso de privacidad</button> · <button type="button" class="link-btn" data-terminos style="font-size:inherit;padding:0">Reglas del muro</button></p>
-    <button class="btn btn-gold" id="subir" style="margin-top:18px">Subir foto</button>
+    <p style="margin-top:8px;font-size:16px;color:var(--muted);line-height:1.5">Las fotos de la noche. Duran 24 horas.</p>
+    <p class="legal-antro" style="margin-top:8px">Registramos datos anónimos de uso (sin nombres ni teléfonos). <button type="button" class="link-btn" data-privacidad style="font-size:inherit;padding:0">Aviso de privacidad</button> · <button type="button" class="link-btn" data-terminos style="font-size:inherit;padding:0">Reglas del muro</button></p>
+    <button class="btn btn-gold" id="subir" style="margin-top:16px">Subir foto</button>
     <div class="muro" id="muro"></div>
     <button class="staff-link" id="staff" type="button">${staffPin ? "Salir del modo staff" : "Staff: moderar el muro"}</button>
     ${pie()}`;
@@ -415,7 +415,7 @@ function pintarRanking() {
   if (!rkData) { box.innerHTML = `<p class="rk-vacio">Cargando…</p>`; return; }
   if (rkData.error) { box.innerHTML = `<p class="rk-vacio">Sin señal. Reintentando…</p>`; return; }
   const L = rkData.ranking || [];
-  if (!L.length) { box.innerHTML = `<p class="rk-vacio">Nadie tiene puntos todavía.<br>¡Gira la ruleta!</p>`; return; }
+  if (!L.length) { box.innerHTML = `<p class="rk-vacio">Nadie tiene puntos todavía.<br>Gira la ruleta.</p>`; return; }
   box.innerHTML = L.map(filaRk).join("") + (rkData.tu && !L.some(f => f.tu) ? `<div class="rk-sep">···</div>${filaRk(rkData.tu)}` : "");
 }
 VIEWS.ranking = () => {
@@ -481,34 +481,22 @@ VIEWS.botella = () => {
    ===================================================================== */
 let selfie = null;
 VIEWS.edad = () => {
-  // Si ya confirmó su edad al abrir la app, no se le vuelve a preguntar
-  try { if (localStorage.getItem("pb.edad") === "1") { S.edad = true; save(); go("selfie"); return; } } catch (e) {}
-  $("#tm-tabs").hidden = true;
-  app.innerHTML = `
-  <div style="min-height:calc(100dvh - 140px);display:flex;flex-direction:column">
-    <img src="${ASSET.logo}" alt="Palma Blanca" style="height:64px;width:auto;align-self:flex-start">
-    <div style="margin-top:auto;padding-top:40px">
-      <div class="cond gold" style="font-weight:700;font-size:18px">Modo Antro</div>
-      <h1 class="h-xl" style="margin-top:10px">Esta noche<br>se juega con<br><span class="gold">Palma Blanca</span></h1>
-      <p style="margin-top:16px;font-size:16px;line-height:1.5;color:var(--muted)">Ruleta, retos entre mesas y el muro de fotos de la noche.</p>
-      <p class="legal-antro">Solo mayores de 18 años. Disfruta con responsabilidad.</p>
-      <div class="stack" style="margin-top:22px">
-        <button class="btn btn-gold" id="si">Tengo 18 o más</button>
-        <button class="btn btn-line" id="no">Soy menor</button>
-      </div>
-    </div>
-  </div>`;
-  $("#si").onclick = () => { S.edad = true; save(); actx(); go("selfie"); };
-  $("#no").onclick = () => { app.innerHTML = `<div style="padding-top:30vh"><h1 class="h-lg">Te esperamos cuando cumplas 18.</h1></div>`; };
+  /* La edad se pregunta UNA sola vez, al abrir la app (general.js). Aquí no se vuelve a preguntar:
+     si ya confirmó, sigue directo; si no, espera a que confirme en el aviso de pantalla completa. */
+  $("#tm-tabs").hidden = true; app.innerHTML = "";
+  const seguir = () => { S.edad = true; save(); go("selfie"); };
+  let ok = false; try { ok = localStorage.getItem("pb.edad") === "1"; } catch (e) { ok = true; }
+  if (ok) { seguir(); return; }
+  window.addEventListener("pb-edad-ok", seguir, { once: true });
 };
 VIEWS.selfie = () => {
   $("#tm-tabs").hidden = true;
-  app.innerHTML = `<img src="${ASSET.logo}" alt="Palma Blanca" style="height:44px;width:auto"><p class="legal-antro" style="margin-top:20px">Solo mayores de 18 años. Disfruta con responsabilidad.</p>`;
+  app.innerHTML = `<img src="${ASSET.logo}" alt="Palma Blanca" style="height:44px;width:auto"><p class="legal-antro" style="margin-top:16px">Solo mayores de 18 años. Disfruta con responsabilidad.</p>`;
   camara({ titulo: "Tómate una selfie", sub: "Entrada al Modo Antro", nota: "Va al muro de la noche y se borra sola en 24 horas.", facing: "user", cancelTxt: "Entrar sin foto",
     usarTxt: "Usar esta selfie",
     onFoto: src => { entrar().then(() => { toast("Subiendo tu selfie al muro…"); publicar(src, "selfie").then(r => toast(r.ok ? "Tu selfie ya está en el muro." : "No se pudo subir tu selfie. Puedes intentarlo desde el muro.")); }); },
     onCancel: () => entrar(),
-    atrasTxt: "‹ Atrás", onAtras: () => go("edad") });
+    atrasTxt: "Atrás", onAtras: () => { location.hash = ""; } });
 };
 /* Después de la selfie (o sin ella) se entra directo a la ruleta y se pide el apodo para el ranking */
 async function pedirApodo() {
@@ -527,8 +515,8 @@ VIEWS.registro = () => {
   $("#tm-tabs").hidden = true;
   app.innerHTML = `
   <img src="${ASSET.logo}" alt="Palma Blanca" style="height:44px;width:auto">
-  <div class="cond gold" style="font-weight:700;font-size:16px;margin-top:22px">Paso 2 de 2</div>
-  <h1 class="h-lg" style="margin-top:6px">¿Cómo te<br>decimos?</h1>
+  <div class="cond gold" style="font-weight:700;font-size:16px;margin-top:24px">Paso 2 de 2</div>
+  <h1 class="h-lg" style="margin-top:8px">¿Cómo te<br>decimos?</h1>
   ${selfie ? `<div class="selfie-fila"><div class="selfie-mini" id="mini"></div><div><p class="small">Tu selfie sale en el muro con tu nickname y se borra sola en 24 horas. Puedes borrarla antes desde el muro.</p><button type="button" class="link-btn" id="repetir">Tomar otra</button></div></div>`
            : `<div class="selfie-fila"><div><p class="small">Entras sin foto. Puedes subir una cuando quieras desde el muro.</p><button type="button" class="link-btn" id="repetir">Mejor sí me tomo una selfie</button></div></div>`}
   <form id="f" autocomplete="on">
@@ -910,5 +898,5 @@ function resultado(c, opt) {
   });
 }
 /* ===== MESA VS MESA (mvm.js) ===== */
-if (window.__mvmExt) { try { window.__mvmExt({ S, save, go, VIEWS, nav, cabecera, app, esc, toast, BASE, vib, tone, actx, lock, avisar, camara, pedirApodo, tm, reduce, celebrar, logoHTML }); } catch (e) { console.error(e); } }
+if (window.__mvmExt) { try { window.__mvmExt({ S, save, go, VIEWS, nav, cabecera, app, esc, toast, BASE, vib, tone, actx, lock, avisar, camara, pedirApodo, tm, reduce, celebrar, logoHTML, pintarReto, colorDe }); } catch (e) { console.error(e); } }
 };

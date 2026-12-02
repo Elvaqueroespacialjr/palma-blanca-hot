@@ -8,11 +8,12 @@
    ===================================================================== */
 window.__mvmExt = function (T) {
 "use strict";
-const { S, save, go, VIEWS, nav, cabecera, app, esc, toast, BASE, vib, tone, actx, lock, avisar, camara, pedirApodo, tm, reduce, celebrar, logoHTML } = T;
+const { S, save, go, VIEWS, nav, cabecera, app, esc, toast, BASE, vib, tone, actx, lock, avisar, camara, pedirApodo, tm, reduce, celebrar, logoHTML, pintarReto: pintarColor, colorDe } = T;
 const $ = s => document.querySelector(s);
 const D = Object.assign({ mesas: 40, juegos: [], categorias: [], creativa: [] }, window.MVM_DATA || {});
 const API = BASE + "/api/mvm";
-const COLORES = ["#B3202E", "#2350A8", "#C9A46A", "#1E8F55", "#7A3FA0", "#D9582F", "#0F8B8D", "#C2185B", "#5D6D7E", "#8D6E63"];
+/* Colores de mesa: solo de la paleta de Palma Blanca */
+const COLORES = ["#c9a46a", "#efe8d8", "#6B1E2E", "#1F4A38", "#1B3470", "#B8892B", "#b9b3a4", "#223765"];
 const FOTO_VOTO = ["creativa", "selfie", "outfit", "cara"];
 /* Los tiempos de cada ronda los manda el servidor en el reto (r.ppt, r.vasoT) */
 const pptT = r => r.ppt || { ronda: 11000, elegir: 8000 }, vasoT = r => r.vasoT || { mostrar: 2500, revolver: 6000, elegir: 10000 };
@@ -88,7 +89,7 @@ function fase(r, t) {
 }
 const seg = ms => Math.max(0, Math.ceil(ms / 1000));
 const nombreMesa = n => { const m = (V && V.marcador || []).find(x => x.num === n); return m ? m.nombre : "Mesa " + n; };
-const colorMesa = n => { const m = (V && V.marcador || []).find(x => x.num === n); return m ? m.color : "#5D6D7E"; };
+const colorMesa = n => { const m = (V && V.marcador || []).find(x => x.num === n); return m ? m.color : "#b9b3a4"; };
 
 /* =====================================================================
    PANTALLA
@@ -198,7 +199,7 @@ function pintarReto(box, r, F, cambio) {
 
   if (r.tipo === "tap") {
     box.innerHTML = `${encabezado(r)}<div class="mv-reloj"><span data-hasta="${F.hasta}">${seg(F.hasta - ahora())}</span> s</div>
-      <button type="button" class="mv-tap" id="mvTap"><span id="mvTapN">${J.v}</span><small>¡Pícale!</small></button>`;
+      <button type="button" class="mv-tap" id="mvTap"><span id="mvTapN">${J.v}</span><small>Pícale</small></button>`;
     const btn = $("#mvTap");
     btn.addEventListener("pointerdown", e => { e.preventDefault(); if (ahora() > r.fin) return; J.v++; $("#mvTapN").textContent = J.v; if (J.v % 4 === 0) vib(5); });
     empezarEnvio(r);
@@ -206,7 +207,7 @@ function pintarReto(box, r, F, cambio) {
   }
   if (r.tipo === "shake") {
     box.innerHTML = `${encabezado(r)}<div class="mv-reloj"><span data-hasta="${F.hasta}">${seg(F.hasta - ahora())}</span> s</div>
-      <div class="mv-shake"><div class="mv-barra"><i id="mvShakeBar"></i></div><b id="mvShakeN">${Math.round(J.v)}</b><small>¡Agita el cel!</small></div>${botonMovimiento()}`;
+      <div class="mv-shake"><div class="mv-barra"><i id="mvShakeBar"></i></div><b id="mvShakeN">${Math.round(J.v)}</b><small>Agita el cel</small></div>${botonMovimiento()}`;
     enlazarMovimiento(box); escucharMovimiento(r); empezarEnvio(r);
     return;
   }
@@ -266,7 +267,7 @@ function pintarReto(box, r, F, cambio) {
       return;
     }
     const x = (d.rondas || [])[F.k] || {};
-    const txt = x.g > 0 ? "¡Ganaron la ronda!" : x.g < 0 ? "Perdieron la ronda" : "Empate";
+    const txt = x.g > 0 ? "Ganaron la ronda" : x.g < 0 ? "Perdieron la ronda" : "Empate";
     box.innerHTML = `${encabezado(r, marc)}<div class="mv-reloj">Ronda ${F.k + 1} de 3</div>
       <div class="mv-revela"><div><small>Ustedes</small><b>${esc(x.mia || "nada")}</b></div><div><small>Ellos</small><b>${esc(x.suya || (x.cerrada ? "nada" : "…"))}</b></div></div>
       <div class="mv-msg">${x.cerrada ? txt : "Revelando…"}</div>`;
@@ -343,7 +344,7 @@ function subirFoto(r) {
         const res = await fetch(API + "?a=foto&antro=" + encodeURIComponent(antro()), { method: "POST", headers: { "content-type": "image/jpeg", "x-jugador": S.device }, body: blob });
         const d = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(d.error || "No se pudo subir.");
-        toast(d.ya ? "Tu mesa ya había subido su foto." : "¡Foto subida!"); vib([40, 40, 120]);
+        toast(d.ya ? "Tu mesa ya había subido su foto." : "Foto subida."); vib([40, 40, 120]);
         if (V.reto && V.reto.id === r.id) { V.reto.fotos = [...new Set([...(V.reto.fotos || []), V.yo.mesa.num])]; faseVista = ""; }
         cargar();
       } catch (e) { toast(e.message || "Sin señal. Intenta otra vez."); }
@@ -363,11 +364,11 @@ function pintarVaso(box, r, F) {
   const fin = F.f === "espera";
   const correcto = v.cambios.reduce((p, [x, y]) => p === x ? y : p === y ? x : p, v.inicial);
   const mio = r.miVaso;
-  const titulo = F.f === "mostrar" ? "Mira dónde está la pelotita" : F.f === "revolver" ? "¡Síguela!" : F.f === "elegir" ? (V.yo.capitan ? "¿En qué vaso está? Toca uno" : "Tu capitán elige el vaso") : "";
+  const titulo = F.f === "mostrar" ? "Mira dónde está la pelotita" : F.f === "revolver" ? "Síguela" : F.f === "elegir" ? (V.yo.capitan ? "¿En qué vaso está? Toca uno" : "Tu capitán elige el vaso") : "";
   box.innerHTML = `${encabezado(r)}<div class="mv-reloj">${titulo}${F.hasta ? ` · <span data-hasta="${F.hasta}">${seg(F.hasta - t)}</span> s` : ""}</div>
     <div class="mv-vasos" id="mvVasos">${[0, 1, 2].map(c => `<button type="button" class="mv-vaso${F.f === "mostrar" && c === bolaEn ? " arriba" : ""}${mio != null && pos[c] === mio ? " elegido" : ""}${fin && pos[c] === correcto ? " arriba" : ""}" data-c="${c}" style="--x:${pos[c]}" ${F.f === "elegir" && V.yo.capitan ? "" : "disabled"}>
       <i class="cuerpo"></i>${c === bolaEn ? `<i class="bola"></i>` : ""}</button>`).join("")}</div>
-    ${fin ? `<div class="mv-msg">${mio == null ? "Su mesa no eligió" : mio === correcto ? "¡Atinaron!" : "Fallaron"}</div>` : ""}`;
+    ${fin ? `<div class="mv-msg">${mio == null ? "Su mesa no eligió" : mio === correcto ? "Atinaron" : "Fallaron"}</div>` : ""}`;
   if (F.f === "revolver") {   // programa los cambios que faltan, a su hora
     for (let i = hechos; i < v.cambios.length; i++) {
       const cuando = inicioRev + i * paso - ahora();
@@ -401,7 +402,9 @@ function mostrarResultado(u) {
   const m = V.yo.mesa.num, f = (u.ranking || []).find(x => x.mesa === m), gano = f && f.pts > 0, toma = (u.toman || []).includes(m);
   const foto = FOTO_VOTO.includes(u.tipo) || u.tipo === "mesero";
   const ov = document.createElement("div"); ov.className = "ov ov-mision mv-res"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
-  ov.innerHTML = `<div class="rl-centro">${logoHTML()}<div class="eti rl-eti" style="background:#D4AF6A;color:#0F1D3A">${esc(u.nombre)} · Mesa vs Mesa</div>
+  /* Ganaron: dorado mostaza (premio). Les toca tomar: vino. */
+  if (pintarColor && colorDe && (gano || toma)) pintarColor(ov, colorDe(gano ? "premio" : "shots"));
+  ov.innerHTML = `<div class="rl-centro">${logoHTML()}<div class="eti rl-eti" style="background:#c9a46a;color:#0f1d3a">${esc(u.nombre)} · Mesa vs Mesa</div>
       <div class="big${gano ? "" : " largo"}">${gano ? "+" + f.pts + " pts" : toma ? "Su mesa toma un shot" : "Sin puntos esta vez"}</div>
       ${gano ? `<div class="ins">Lugar ${f.pos} · ${esc(nombreMesa(m))}</div>` : ""}
       <div class="mv-podio">${(u.ranking || []).filter(x => x.pts > 0).slice(0, 3).map(x => `<div class="${x.mesa === m ? "mia" : ""}">
@@ -505,7 +508,7 @@ async function tragamonedas() {
   if (!V || !V.yo || (S.slotProx || 0) > ahora()) return;
   actx();
   const ov = document.createElement("div"); ov.className = "ov ov-mision mv-slotov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
-  ov.innerHTML = `<div class="rl-centro">${logoHTML()}<div class="eti rl-eti" style="background:#D4AF6A;color:#0F1D3A">Gana un shot</div>
+  ov.innerHTML = `<div class="rl-centro">${logoHTML()}<div class="eti rl-eti" style="background:#c9a46a;color:#0f1d3a">Gana un shot</div>
     <div class="mv-rodillos">${[0, 1, 2].map(i => `<div class="mv-rod" id="rod${i}"><div class="mv-tira"></div></div>`).join("")}</div>
     <div class="big largo" id="slotTxt">Girando…</div><div id="slotExtra"></div></div>
     <div class="acc2" id="slotAcc" hidden></div>`;
@@ -526,12 +529,13 @@ async function tragamonedas() {
   await parar(0, reduce() ? 100 : 900); await parar(1, reduce() ? 100 : 500); await parar(2, reduce() ? 100 : (d.simbolos[0] === d.simbolos[1] ? 1200 : 600));
   const txt = ov.querySelector("#slotTxt");
   if (d.gano) {
-    txt.textContent = "¡Ganaste un shot!"; txt.classList.remove("largo"); celebrar(); vib([500, 120, 500, 120, 900]);
+    if (pintarColor && colorDe) pintarColor(ov, colorDe("premio"));
+    txt.textContent = "Ganaste un shot"; txt.classList.remove("largo"); celebrar(); vib([500, 120, 500, 120, 900]);
     ov.querySelector("#slotExtra").innerHTML = `<div class="mv-codigo"><small>Enséñale este código al mesero</small><b>${esc(d.codigo)}</b><span id="slotEstado">Sin canjear · solo se usa una vez</span></div>`;
     S.slotCodigos = (S.slotCodigos || []).concat({ c: d.codigo, ts: Date.now() }).slice(-5); save();
     cerrarSlot(ov, true, d.codigo);
   } else {
-    txt.textContent = d.simbolos[0] === d.simbolos[1] || d.simbolos[1] === d.simbolos[2] || d.simbolos[0] === d.simbolos[2] ? "¡Casi! Esta vez no" : "Esta vez no";
+    txt.textContent = d.simbolos[0] === d.simbolos[1] || d.simbolos[1] === d.simbolos[2] || d.simbolos[0] === d.simbolos[2] ? "Casi. Esta vez no" : "Esta vez no";
     ov.querySelector("#slotExtra").innerHTML = `<div class="ins">Vuelve a intentar en 15 minutos</div>`;
     cerrarSlot(ov, false);
   }
@@ -543,7 +547,7 @@ function cerrarSlot(ov, gano, codigo) {
     const b = e.target.closest("[data-s]"); if (!b) return;
     if (b.dataset.s === "cerrar") { ov.remove(); lock(false); pintarSlot(); return; }
     const pin = await pinStaff(); if (!pin) return;
-    try { await pedir("canjear", { codigo }, { "x-staff-pin": pin }); const s = ov.querySelector("#slotEstado"); if (s) s.textContent = "Canjeado"; b.remove(); toast("¡Salud! Shot entregado."); }
+    try { await pedir("canjear", { codigo }, { "x-staff-pin": pin }); const s = ov.querySelector("#slotEstado"); if (s) s.textContent = "Canjeado"; b.remove(); toast("Salud. Shot entregado."); }
     catch (err) { toast(err.message); }
   };
 }

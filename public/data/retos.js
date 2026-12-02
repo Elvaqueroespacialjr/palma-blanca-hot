@@ -13,13 +13,13 @@
    ===================================================================== */
 
 window.RETOS_ANTRO = [
-  { texto: "Brinda a lo lejos con otra mesa", puntos: 10 },
-  { texto: "Haz que otra mesa levante sus vasos", puntos: 20 },
-  { texto: "Choca la mano con alguien de otra mesa", puntos: 10 },
-  { texto: "Foto de tu mesa con la mesa de al lado", puntos: 30 },
+  { texto: "Brinda a lo lejos con otra mesa. Si no quiere, tú tomas.", puntos: 10 },
+  { texto: "Haz que otra mesa levante sus vasos. Si no quiere, tú tomas.", puntos: 20 },
+  { texto: "Choca la mano con alguien de otra mesa. Si no quiere, tú tomas.", puntos: 10 },
+  { texto: "Foto de tu mesa con la mesa de al lado. Si no quiere, tú tomas.", puntos: 30 },
   { texto: "Toda tu mesa baila 15 segundos parados", puntos: 20 },
-  { texto: "Consigue que otra mesa te salude", puntos: 10 },
-  { texto: "Intercambia un shot con otra mesa", puntos: 30 },
-  { texto: "Que alguien de otra mesa gire tu ruleta", puntos: 20 },
+  { texto: "Consigue que otra mesa te salude. Si no quiere, tú tomas.", puntos: 10 },
+  { texto: "Intercambia un shot con otra mesa. Si no quiere, tú tomas.", puntos: 30 },
+  { texto: "Que alguien de otra mesa gire tu ruleta. Si no quiere, tú tomas.", puntos: 20 },
   { texto: "Toda tu mesa toma al mismo tiempo", puntos: 10 }
 ];

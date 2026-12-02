@@ -80,7 +80,7 @@ function abrirLegal(P, seccion, evento) {
   if (!P) return;
   const ov = document.createElement("div"); ov.className = "pb-modal pb-priv-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", P.titulo);
   ov.innerHTML = `<div class="pb-modal-c pb-priv">
-    <button class="pb-x" type="button" aria-label="Cerrar">×</button>
+    <button class="pb-x" type="button" aria-label="Cerrar">${window.PBI ? PBI("x") : "×"}</button>
     <h2>${esc(P.titulo)}</h2><p class="pb-fecha">Actualizado: ${esc(P.actualizado || "")}</p>
     ${(P.secciones || []).map(s => `<h3${s.id ? ` id="legal-${esc(s.id)}"` : ""}>${esc(s.t)}</h3>${(s.p || []).map(x => `<p>${legalTxt(x)}</p>`).join("")}`).join("")}
     <button class="pb-ok" type="button">Entendido</button></div>`;
@@ -100,23 +100,30 @@ document.addEventListener("click", e => {
   if (b.hasAttribute("data-privacidad")) abrirPrivacidad(); else abrirLegal(window.TERMINOS, b.dataset.terminos || "", "terminos_abrir");
 }, true);
 
-/* ---------- Aviso de +18 (pequeño, al abrir por primera vez) ---------- */
+/* ---------- Aviso de +18: pantalla completa, UNA sola vez por cel ----------
+   Al confirmar se guarda en el cel («pb.edad») y no vuelve a preguntar:
+   ni al entrar a otra sección ni al reabrir la app. */
 function avisoEdad() {
   if (LS.get("pb.edad") === "1") return;
-  const ov = document.createElement("div"); ov.className = "pb-modal pb-edad-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Solo mayores de 18 años");
-  ov.innerHTML = `<div class="pb-modal-c pb-edad">
-    <div class="pb-edad-k">Tequila Palma Blanca</div>
-    <h2>Solo para mayores de 18 años</h2>
-    <p>Al continuar confirmas que eres mayor de edad. Disfruta con responsabilidad y, si tomas, no manejes.</p>
-    <div class="pb-edad-acts"><button class="pb-ok" type="button" data-e="si">Tengo 18 o más</button><button class="pb-no" type="button" data-e="no">Soy menor</button></div>
-    <button class="pb-link" type="button" data-privacidad>Aviso de privacidad</button> · <button class="pb-link" type="button" data-terminos>Términos</button>
+  const ov = document.createElement("div"); ov.className = "pb-edad-full"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "pbEdadT");
+  const logo = window.__pbLogo ? `<img class="pb-edad-logo" src="${window.__pbLogo}" alt="Tequila Palma Blanca">` : "";
+  ov.innerHTML = `<div class="pb-edad-in">${logo}
+    <h2 id="pbEdadT">Solo para mayores de 18</h2>
+    <p>Disfruta con responsabilidad. Si tomas, no manejes.</p>
+    <div class="pb-edad-acts"><button class="pb-ok" type="button" data-e="si">Soy mayor de 18</button><button class="pb-no" type="button" data-e="no">Salir</button></div>
+    <p class="pb-edad-links"><button class="pb-link" type="button" data-privacidad>Aviso de privacidad</button> · <button class="pb-link" type="button" data-terminos>Términos</button></p>
   </div>`;
   document.body.appendChild(ov); lock(true);
   ov.addEventListener("click", e => {
     const b = e.target.closest("[data-e]"); if (!b) return;
-    if (b.dataset.e === "si") { LS.set("pb.edad", "1"); window.pbLog("edad_ok", ""); ov.remove(); if (!document.querySelector(".pb-modal,.prize:not([hidden])")) lock(false); return; }
+    if (b.dataset.e === "si") {
+      LS.set("pb.edad", "1"); window.pbLog("edad_ok", ""); ov.remove();
+      if (!document.querySelector(".pb-modal,.prize:not([hidden])")) lock(false);
+      window.dispatchEvent(new Event("pb-edad-ok"));
+      return;
+    }
     window.pbLog("edad_menor", "");
-    ov.querySelector(".pb-edad").innerHTML = `<div class="pb-edad-k">Tequila Palma Blanca</div><h2>Te esperamos cuando cumplas 18</h2><p>Esta app es solo para mayores de edad.</p>`;
+    ov.querySelector(".pb-edad-in").innerHTML = `${logo}<h2>Te esperamos cuando cumplas 18</h2><p>Esta app es solo para mayores de edad.</p>`;
   });
 }
 avisoEdad();
@@ -135,7 +142,7 @@ function estadisticas() {
   if ((location.hash || "") !== "#estadisticas" || document.querySelector(".pb-stats")) return;
   const ov = document.createElement("div"); ov.className = "pb-modal pb-stats"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Estadísticas");
   ov.innerHTML = `<div class="pb-modal-c">
-    <button class="pb-x" type="button" aria-label="Cerrar">×</button>
+    <button class="pb-x" type="button" aria-label="Cerrar">${window.PBI ? PBI("x") : "×"}</button>
     <h2>Estadísticas</h2><p class="pb-fecha">Solo para el staff de Palma Blanca. Datos anónimos.</p>
     <form class="pb-pin"><input type="password" autocomplete="off" placeholder="PIN del staff" aria-label="PIN del staff"><select aria-label="Periodo"><option value="1">Hoy</option><option value="7" selected>7 días</option><option value="30">30 días</option></select><button class="pb-ok" type="submit">Ver</button></form>
     <div class="pb-res" aria-live="polite"></div></div>`;

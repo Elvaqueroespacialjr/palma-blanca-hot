@@ -16,7 +16,8 @@ const store = () => getStore({ name: "mesa-vs-mesa", consistency: "strong" });
 const DIA = 24 * 60 * 60 * 1000;
 const PUNTOS = [10, 6, 3];
 const MAX_MESA = 99;
-const COLORES = ["#B3202E", "#2350A8", "#C9A46A", "#1E8F55", "#7A3FA0", "#D9582F", "#0F8B8D", "#C2185B", "#5D6D7E", "#8D6E63"];
+/* Colores de mesa: solo de la paleta de Palma Blanca (los mismos que en public/mvm.js) */
+const COLORES = ["#c9a46a", "#efe8d8", "#6B1E2E", "#1F4A38", "#1B3470", "#B8892B", "#b9b3a4", "#223765"];
 const SLOT_ESPERA = 15 * 60 * 1000;
 const SIMBOLOS = ["agave", "caballito", "limon", "sal", "botella", "estrella"];
 const ALFA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
