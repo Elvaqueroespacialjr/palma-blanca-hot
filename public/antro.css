@@ -53,20 +53,21 @@
 #tm .muro{display:flex;flex-direction:column;gap:18px;margin-top:22px}
 #tm .post{background:var(--deep);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 #tm .post-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 14px}
-#tm .post-h b{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;color:var(--cream);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tm .post-h b{font-family:var(--f-sans);font-weight:800;font-size:22px;text-transform:uppercase;color:var(--cream);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tm .post-h span{font-size:12px;color:var(--muted);white-space:nowrap}
 #tm .post img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#0b1630}
 #tm .post-f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;font-size:13px;color:var(--gold-2)}
 #tm .post-del{background:none;border:0;color:var(--muted);font-size:12.5px;text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer;opacity:.8;white-space:nowrap}
 #tm .muro-vacio{border:2px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;display:flex;flex-direction:column;gap:6px}
-#tm .muro-vacio b{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;text-transform:uppercase}
+#tm .muro-vacio b{font-family:var(--f-sans);font-weight:800;font-size:24px;text-transform:uppercase}
 #tm .muro-vacio span{font-size:14px;color:var(--muted)}
 #tm .muro-load{text-align:center;padding:24px 0}
 #tm .staff-link{display:block;margin:22px auto 0;background:none;border:0;color:var(--muted);font-size:12.5px;text-decoration:underline;cursor:pointer}
 #tm .aviso-c input{width:100%;height:52px;border-radius:8px;border:2px solid var(--line);background:var(--deep);color:var(--cream);padding:0 14px;font-size:16px}
-#tm .tabs button{font-size:15px}
+#tm .tabs button{font-size:12px}
 @media (prefers-reduced-motion:reduce){#tm .rl-flecha.tic,#tm .aviso-c,#tm .spin{animation:none}}
-#tm .atras-antro{display:inline-flex;align-items:center;background:rgba(246,242,232,.1);border:0;color:var(--cream);border-radius:999px;padding:8px 14px;margin:0 0 14px;font:500 14px Montserrat,system-ui,sans-serif;cursor:pointer}
+#tm .atras-antro{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:var(--muted);padding:8px 0;margin:0 0 16px;font:600 14px var(--f-sans);cursor:pointer}
+#tm .atras-antro .ico{width:16px;height:16px}
 
 
 /* ===== Ruleta: rojos y dorados ===== */
@@ -79,7 +80,7 @@
 /* Resultado */
 #tm .ov .big.largo{font-size:clamp(34px,10vw,48px);line-height:.98}
 #tm .ov-hot .eti{letter-spacing:.1em}
-#tm .ov .rl-mepaso{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.12em;border-style:dashed!important}
+#tm .ov .rl-mepaso{font-family:var(--f-sans);font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.12em;border-style:dashed!important}
 /* Misiones: pantalla grande con el logo, para enseñársela a la otra persona */
 #tm .ov-mision,#tm .ov-final{background:radial-gradient(120% 70% at 50% 0%,#7a0d22 0,#4e0919 45%,#1a0610 100%);color:#f6e7d6;text-align:center;align-items:center}
 #tm .ov-mision .eti,#tm .ov-final .eti{color:#f2c97a;letter-spacing:.14em}
@@ -89,14 +90,14 @@
 #tm .ov .rl-logo{height:clamp(64px,14vh,104px);width:auto;margin:0 auto 14px;display:block;filter:drop-shadow(0 4px 14px rgba(0,0,0,.4))}
 #tm .ov .rl-juego{font-size:12.5px;letter-spacing:.06em;opacity:.75;margin-top:12px}
 #tm .ov .rl-regla{font-size:15px;line-height:1.45;font-weight:600;max-width:420px;margin-top:10px;opacity:.92}
-#tm .ov .rl-linea{font-family:'Barlow Condensed',sans-serif;text-transform:none;font-size:clamp(34px,10vw,50px);line-height:1.05;margin:auto 0;padding:18px 0;color:#fff3c4}
+#tm .ov .rl-linea{font-family:var(--f-sans);text-transform:none;font-size:clamp(34px,10vw,50px);line-height:1.05;margin:auto 0;padding:18px 0;color:#fff3c4}
 #tm .ov .rl-linea.swap{animation:pop .3s ease-out}
 #tm .ov .acc2 .btn:disabled{opacity:.45}
 @media (prefers-reduced-motion:reduce){#tm .rl-wrap.barajeo svg#rsvg2{animation:none}}
 
 /* Foto de reto y mural */
 #tm .ov .rl-prev{width:min(62vw,260px);max-height:30vh;object-fit:cover;border-radius:12px;border:3px solid #f2c97a;margin:14px auto 0;box-shadow:0 10px 26px rgba(0,0,0,.45)}
-#tm .post-tag{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#f2c97a;border:1px solid rgba(242,201,122,.5);border-radius:99px;padding:1px 8px;margin-right:auto;margin-left:8px;white-space:nowrap}
+#tm .post-tag{font-family:var(--f-sans);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#f2c97a;border:1px solid rgba(242,201,122,.5);border-radius:99px;padding:1px 8px;margin-right:auto;margin-left:8px;white-space:nowrap}
 
 /* Pantalla de reto (todas las categorías): contenido centrado entre la barra de arriba y los botones */
 #tm .ov.ov-mision{padding:calc(70px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom));align-items:stretch}
@@ -140,22 +141,22 @@
 #tm .rl-hot::before{background:radial-gradient(closest-side,rgba(212,175,106,.22),rgba(212,175,106,.06) 60%,transparent)}
 #tm .rl-hot svg#rsvg2{filter:drop-shadow(0 14px 28px rgba(0,0,0,.5))}
 
-#tm .ov-mision .rl-regla{font-family:'Barlow Condensed',sans-serif;font-size:clamp(16px,5vw,21px);font-weight:700;letter-spacing:.01em;margin-top:14px;max-width:100%;text-wrap:balance}
-#tm .ov-mision .rl-regla-chica{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:clamp(13px,4vw,17px);letter-spacing:.01em;opacity:.85;margin-top:12px;max-width:100%;text-wrap:balance}
+#tm .ov-mision .rl-regla{font-family:var(--f-sans);font-size:clamp(16px,5vw,21px);font-weight:700;letter-spacing:.01em;margin-top:14px;max-width:100%;text-wrap:balance}
+#tm .ov-mision .rl-regla-chica{font-family:var(--f-sans);font-weight:600;font-size:clamp(13px,4vw,17px);letter-spacing:.01em;opacity:.85;margin-top:12px;max-width:100%;text-wrap:balance}
 #tm .ov-mision .eti.rl-eti{margin-top:4px}
 
 /* Pestaña RETOS: un reto a la vez, en grande */
 #tm .ra-carta{margin-top:18px;min-height:46dvh;border:2px solid #D4AF6A;border-radius:18px;background:#0F1D3A;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 20px;gap:14px}
-#tm .ra-k{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#0F1D3A;background:#D4AF6A;border-radius:999px;padding:4px 14px}
-#tm .ra-txt{font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;color:#EFE8D8;font-size:clamp(38px,11.5vw,60px);line-height:1;text-wrap:balance;overflow-wrap:anywhere}
-#tm .ra-pts{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;color:#D4AF6A}
+#tm .ra-k{font-family:var(--f-sans);font-weight:700;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#0F1D3A;background:#D4AF6A;border-radius:999px;padding:4px 14px}
+#tm .ra-txt{font-family:var(--f-sans);font-weight:800;text-transform:uppercase;color:#EFE8D8;font-size:clamp(38px,11.5vw,60px);line-height:1;text-wrap:balance;overflow-wrap:anywhere}
+#tm .ra-pts{font-family:var(--f-sans);font-weight:800;font-size:26px;color:#D4AF6A}
 #tm .ra-acc{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 #tm .ra-acc .btn{width:100%;min-height:56px}
 #tm .ra-shot{border-style:dashed!important;letter-spacing:.12em}
 
 /* Ranking */
 #tm .rk{margin-top:16px;display:flex;flex-direction:column;gap:8px}
-#tm .rk-fila{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;background:#0F1D3A;border:1.5px solid rgba(239,232,216,.16);border-radius:14px;padding:12px 14px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase}
+#tm .rk-fila{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;background:#0F1D3A;border:1.5px solid rgba(239,232,216,.16);border-radius:14px;padding:12px 14px;font-family:var(--f-sans);text-transform:uppercase}
 #tm .rk-pos{font-weight:800;font-size:26px;color:#EFE8D8;opacity:.7;text-align:center}
 #tm .rk-nick{font-weight:700;font-size:22px;color:#EFE8D8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tm .rk-pts{font-weight:800;font-size:24px;color:#D4AF6A}
@@ -169,5 +170,5 @@
 #tm .rk-unir{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}
 #tm .rk-unir input{height:54px;border-radius:10px;border:2px solid #D4AF6A;background:#0F1D3A;color:#EFE8D8;padding:0 14px;font-size:17px;min-width:0}
 #tm .rk-unir .btn{min-height:54px;padding:0 18px}
-#tm .rk-antro{display:inline-block;margin-top:8px;background:#D4AF6A;color:#0F1D3A;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:4px 14px}
-#tm .bt-sub{margin-top:6px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;text-transform:uppercase;color:#D4AF6A;letter-spacing:.04em}
+#tm .rk-antro{display:inline-block;margin-top:8px;background:#D4AF6A;color:#0F1D3A;font-family:var(--f-sans);font-weight:800;font-size:16px;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:4px 14px}
+#tm .bt-sub{margin-top:6px;font-family:var(--f-sans);font-weight:700;font-size:20px;text-transform:uppercase;color:#D4AF6A;letter-spacing:.04em}

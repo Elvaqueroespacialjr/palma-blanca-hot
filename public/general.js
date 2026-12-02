@@ -169,9 +169,9 @@ window.addEventListener("hashchange", estadisticas); estadisticas();
 const nav = document.createElement("nav");
 nav.className = "pb-nav"; nav.hidden = true; nav.setAttribute("aria-label", "Navegación");
 const logoSrc = window.__pbLogo || "";
-nav.innerHTML = `<button type="button" class="pb-nav-atras">‹ Atrás</button>
+nav.innerHTML = `<button type="button" class="pb-nav-atras">${window.PBI ? PBI("chevron-left") : ""}<span>Atrás</span></button>
   <button type="button" class="pb-nav-logo" aria-label="Palma Blanca · ir al inicio"><span class="pb-nav-mark" style="-webkit-mask-image:url('${logoSrc}');mask-image:url('${logoSrc}')"></span></button>
-  <button type="button" class="pb-nav-casa" aria-label="Inicio"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.8V20h4.5v-5.5h3V20H18V9.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>`;
+  <button type="button" class="pb-nav-casa" aria-label="Inicio">${window.PBI ? PBI("house") : ""}</button>`;
 document.body.appendChild(nav);
 const $q = s => document.querySelector(s);
 const navSec = () => (location.hash || "").replace("#", "");

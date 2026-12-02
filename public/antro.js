@@ -77,7 +77,7 @@ function avisar(texto, siTxt, noTxt, extraHTML) {
 function camara(o) {
   let stream = null, face = o.facing || "user", shot = null, alive = true;
   const ov = document.createElement("div"); ov.className = "cam"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
-  ov.innerHTML = `<div class="cam-top">${o.onAtras ? `<button type="button" class="atras-antro" data-c="atras">${esc(o.atrasTxt || "‹ Atrás")}</button>` : ""}${o.sub ? `<div class="cond gold cam-k">${esc(o.sub)}</div>` : ""}<h1 class="h-lg">${esc(o.titulo)}</h1>${o.nota ? `<p class="small" style="margin-top:6px">${esc(o.nota)}</p>` : ""}</div>
+  ov.innerHTML = `<div class="cam-top">${o.onAtras ? `<button type="button" class="atras-antro" data-c="atras">${PBI("chevron-left")}${esc(String(o.atrasTxt || "Atrás").replace(/^‹\s*/, ""))}</button>` : ""}${o.sub ? `<div class="cond gold cam-k">${esc(o.sub)}</div>` : ""}<h1 class="h-lg">${esc(o.titulo)}</h1>${o.nota ? `<p class="small" style="margin-top:6px">${esc(o.nota)}</p>` : ""}</div>
     <div class="cam-view"><video playsinline muted autoplay></video><canvas hidden></canvas><div class="cam-msg" hidden></div></div>
     <div class="cam-acts"></div>`;
   tm.appendChild(ov); lock(true);
@@ -152,7 +152,7 @@ function fitFont(x, text, weight, size, family, maxW, min) {
   while (x.measureText(text).width > maxW && s > min) { s -= 2; x.font = `${weight} ${s}px ${family}`; }
 }
 async function marcoFoto(src, nick, fecha, etiqueta) {
-  try { await Promise.all([document.fonts.load("800 72px 'Barlow Condensed'"), document.fonts.load("700 34px 'Barlow Condensed'"), document.fonts.load("500 20px Montserrat")]); } catch (e) {}
+  try { await Promise.all([document.fonts.load("800 72px 'Plus Jakarta Sans',sans-serif"), document.fonts.load("700 34px 'Plus Jakarta Sans',sans-serif"), document.fonts.load("500 20px 'Plus Jakarta Sans',sans-serif")]); } catch (e) {}
   const W = 1080, H = 1440, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
   const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#13244b"); bg.addColorStop(1, "#0b1630"); x.fillStyle = bg; x.fillRect(0, 0, W, H);
   const M = 56, PW = W - 2 * M, PY = 56, PH = 1100;
@@ -164,7 +164,7 @@ async function marcoFoto(src, nick, fecha, etiqueta) {
   x.fillStyle = vg; x.fillRect(M, PY + PH - 240, PW, 240); x.restore();
   // Etiqueta (ej. «Reto de la ruleta») arriba a la izquierda de la foto
   if (etiqueta) {
-    const et = String(etiqueta).toUpperCase(); x.font = "800 38px 'Barlow Condensed',sans-serif"; try { x.letterSpacing = "2px"; } catch (e) {}
+    const et = String(etiqueta).toUpperCase(); x.font = "800 38px 'Plus Jakarta Sans',sans-serif"; try { x.letterSpacing = "2px"; } catch (e) {}
     const ew = x.measureText(et).width + 44, ex = M + 26, ey = PY + 26;
     x.fillStyle = "rgba(42,6,16,.82)"; x.beginPath(); if (x.roundRect) x.roundRect(ex, ey, ew, 62, 31); else x.rect(ex, ey, ew, 62); x.fill();
     x.strokeStyle = "#f2c97a"; x.lineWidth = 2; x.stroke();
@@ -184,11 +184,11 @@ async function marcoFoto(src, nick, fecha, etiqueta) {
   x.fillStyle = "#c9a46a"; x.fillRect(M + lw + 26, by + 14, 2, 122);
   const tx = W - M, maxW = W - M - (M + lw + 60);
   x.textAlign = "right"; x.textBaseline = "alphabetic";
-  x.fillStyle = "#f6f2e8"; fitFont(x, nick.toUpperCase(), 800, 76, "'Barlow Condensed',sans-serif", maxW, 40); x.fillText(nick.toUpperCase(), tx, by + 70);
+  x.fillStyle = "#f6f2e8"; fitFont(x, nick.toUpperCase(), 800, 76, "'Plus Jakarta Sans',sans-serif", maxW, 40); x.fillText(nick.toUpperCase(), tx, by + 70);
   try { x.letterSpacing = "3px"; } catch (e) {}
-  x.fillStyle = "#c9a46a"; x.font = "700 34px 'Barlow Condensed',sans-serif"; x.fillText(fecha, tx, by + 116);
+  x.fillStyle = "#c9a46a"; x.font = "700 34px 'Plus Jakarta Sans',sans-serif"; x.fillText(fecha, tx, by + 116);
   try { x.letterSpacing = "2px"; } catch (e) {}
-  x.fillStyle = "rgba(246,242,232,.55)"; x.font = "500 19px Montserrat,sans-serif"; x.fillText("MODO ANTRO · EVITE EL EXCESO", tx, by + 150);
+  x.fillStyle = "rgba(246,242,232,.55)"; x.font = "500 19px 'Plus Jakarta Sans',sans-serif"; x.fillText("MODO ANTRO · EVITE EL EXCESO", tx, by + 150);
   return await new Promise(r => c.toBlob(r, "image/jpeg", 0.86));
 }
 
@@ -471,7 +471,7 @@ VIEWS.botella = () => {
   const original = VIEWS[v]; if (typeof original !== "function") return;
   VIEWS[v] = function () {
     original.apply(this, arguments);
-    app.insertAdjacentHTML("afterbegin", `<button type="button" class="atras-antro">‹ Menú</button>`);
+    app.insertAdjacentHTML("afterbegin", `<button type="button" class="atras-antro">${PBI("chevron-left")}Menú</button>`);
     app.querySelector(".atras-antro").onclick = () => go("inicio");
   };
 });
@@ -658,11 +658,11 @@ function contenidoRueda(sl) {
   sl.forEach(s => {
     const [x0, y0] = P(r, s.a0), [x1, y1] = P(r, s.a1), mid = (s.a0 + s.a1) / 2;
     p += `<path d="M160 160 L${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${s.c.bg}" stroke="${PAL.dorado}" stroke-width="1.2" stroke-linejoin="round"/>`;
-    const lbl = String(S.sobrio ? aAgua(s.c.corto) : s.c.corto).toUpperCase(), fs = lbl.length > 12 ? 13.5 : lbl.length > 9 ? 15.5 : 18;
+    const lbl = String(S.sobrio ? aAgua(s.c.corto) : s.c.corto).toUpperCase(), fs = lbl.length > 12 ? 11 : lbl.length > 9 ? 12.5 : 15;
     /* Mitad izquierda de la pantalla (según cómo quedó la ruleta): el texto se voltea para no verse de cabeza */
     const enPantalla = (((mid + rot) % 360) + 360) % 360, voltear = enPantalla > 180;
     const R = 90, giro = `rotate(${(mid - 90).toFixed(2)} 160 160)` + (voltear ? ` rotate(180 ${160 + R} 160)` : "");
-    p += `<text x="${160 + R}" y="160" dy=".35em" text-anchor="middle" transform="${giro}" fill="${s.c.fg}" style="font:800 ${fs}px 'Barlow Condensed',sans-serif;letter-spacing:.03em">${esc(lbl)}</text>`;
+    p += `<text x="${160 + R}" y="160" dy=".35em" text-anchor="middle" transform="${giro}" fill="${s.c.fg}" style="font:800 ${fs}px var(--f-sans);letter-spacing:.03em">${esc(lbl)}</text>`;
   });
   return p + `<circle cx="160" cy="160" r="${r}" fill="none" stroke="${PAL.dorado}" stroke-width="7"/>`;
 }

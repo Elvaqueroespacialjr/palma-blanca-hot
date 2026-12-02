@@ -95,7 +95,7 @@ const colorMesa = n => { const m = (V && V.marcador || []).find(x => x.num === n
    ===================================================================== */
 VIEWS.mesas = () => {
   nav("mesas"); faseVista = "";
-  app.innerHTML = `<button type="button" class="atras-antro">‹ Menú</button>${cabecera()}<div id="mvm" class="mvm"><p class="mv-cargando">Cargando…</p></div>`;
+  app.innerHTML = `<button type="button" class="atras-antro">${PBI("chevron-left")}Menú</button>${cabecera()}<div id="mvm" class="mvm"><p class="mv-cargando">Cargando…</p></div>`;
   app.querySelector(".atras-antro").onclick = () => go("inicio");
   if (V) pintar();
   cargar().then(programar);
