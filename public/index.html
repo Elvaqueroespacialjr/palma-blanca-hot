@@ -134,19 +134,19 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
 .logo{width:min(78vw,340px);height:auto;display:block}
 
 /* Resumen de La Peda */
-#lp #resumen{padding:24px 22px;justify-content:flex-start;overflow-y:auto}
-#lp .rs-big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
-#lp .rs-big div{background:rgba(255,255,255,.08);border-radius:16px;padding:12px;text-align:center}
-#lp .rs-big b{display:block;font-family:var(--f-display);font-size:34px;line-height:1;color:var(--accent)}
-#lp .rs-big span{font-size:12px;color:var(--muted)}
-#lp .rs-award{background:rgba(255,255,255,.08);border-radius:18px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
-#lp .rs-award small{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-#lp .rs-award b{font-family:var(--f-display);font-size:24px;text-transform:uppercase;color:var(--accent);font-weight:400}
-#lp .rs-award p{font-size:13px;color:var(--muted)}
-#lp .rs-table{margin:12px 0 4px;display:grid;gap:6px}
-#lp .rs-table div{display:flex;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px}
-#lp .rs-table span:last-child{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-#lp .rs-note{font-size:12px;color:var(--muted);margin:6px 0 14px}
+#lp #resumen{padding:24px 16px;justify-content:flex-start;overflow-y:auto}
+#lp .rs-big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+#lp .rs-big div{background:var(--navy-2);border:1px solid var(--line);border-radius:var(--r);padding:16px 8px;text-align:center}
+#lp .rs-big b{display:block;font-family:var(--f-display);font-weight:400;font-size:40px;line-height:1;color:var(--kraft)}
+#lp .rs-big span{font-size:12px;color:var(--bone-dim)}
+#lp .rs-award{background:var(--navy-2);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:8px;display:flex;gap:16px;align-items:center}
+#lp .rs-award small{display:block;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--bone-dim)}
+#lp .rs-award b{display:block;font-family:var(--f-sans);font-size:20px;font-weight:800;color:var(--bone);margin:4px 0}
+#lp .rs-award p{font-size:14px;color:var(--bone-dim)}
+#lp .rs-table{margin:16px 0 8px;display:grid;gap:0}
+#lp .rs-table div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+#lp .rs-table span:last-child{color:var(--bone-dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+#lp .rs-note{font-size:12px;color:var(--bone-dim);margin:8px 0 16px}
 
 /* Botellas premiadas */
 .myprizes{display:grid;gap:8px;margin-top:4px}
@@ -183,154 +183,130 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
 .prize .btn{width:100%;background:var(--navy);color:var(--bone)}
 @media (prefers-reduced-motion:reduce){.ticket{animation:none}}
 
-/* ===== La Peda · Palma Blanca ===== */
-#lp{--bg1:#0b1630;--bg2:#1c2f5c;--accent:#c9a46a;--ink:#fff;--muted:rgba(255,255,255,.55)}
+/* ===== La Peda · Palma Blanca: azul marino plano; la partida se pinta del color del reto ===== */
+#lp{--accent:#c9a46a;--ink:#efe8d8;--muted:#b9b3a4;--reto:#6B1E2E}
 #lp *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 #lp-app{
   position:fixed;inset:0;z-index:20;
   display:flex;flex-direction:column;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  background:radial-gradient(120% 80% at 50% -10%, var(--bg2) 0%, var(--bg1) 60%);
-  transition:background .5s ease;
+  background:var(--navy);isolation:isolate;
   font-family:var(--f-sans);color:var(--ink);
   overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none;
 }
-#lp .lp-bar{flex:none;display:flex;padding:10px 16px 0}
-#lp .lp-bar button{background:rgba(255,255,255,.1);border:0;color:#fff;border-radius:999px;padding:8px 14px;font:500 14px var(--f-sans);cursor:pointer}
-#lp .screen{flex:1;display:none;flex-direction:column;animation:lpfade .35s ease;min-height:0}
+/* Color del reto: llena la pantalla completa (también las franjas del cel) de abajo hacia arriba */
+#lp-app.jugando::before{content:"";position:absolute;inset:0;z-index:0;background:var(--reto);transform-origin:50% 100%;animation:retoLlena .42s cubic-bezier(.22,.8,.3,1) both}
+#lp-app > *{position:relative;z-index:1}
+@keyframes retoLlena{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+#lp .lp-bar{flex:none;display:flex;padding:8px 16px 0}
+#lp .lp-bar button{background:none;border:0;color:var(--muted);padding:8px 0;font:600 14px var(--f-sans);cursor:pointer}
+#lp .screen{flex:1;display:none;flex-direction:column;animation:lpfade .3s ease;min-height:0}
 #lp .screen.active{display:flex}
 @keyframes lpfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-/* ---------- INTRO ---------- */
-#lp #intro{justify-content:center;align-items:center;text-align:center;padding:28px;gap:6px}
-#lp .kicker{font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);font-weight:700}
-#lp .logo{font-family:var(--f-display);font-size:clamp(64px,22vw,130px);line-height:.82;text-transform:uppercase;letter-spacing:-.02em;width:auto;display:block}
+/* ---------- PORTADA ---------- */
+#lp #intro{justify-content:center;align-items:center;text-align:center;padding:24px;gap:8px}
+#lp .lp-marca{height:48px;width:auto;margin-bottom:16px}
+#lp .kicker{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);font-weight:700}
+#lp .logo{font-family:var(--f-display);font-weight:400;font-size:96px;line-height:.85;text-transform:uppercase;letter-spacing:0;width:auto;display:block;margin-top:8px}
 #lp .logo span{display:block;color:var(--accent)}
-#lp .tag{color:var(--muted);max-width:300px;margin:18px 0 6px;font-size:15px;line-height:1.4}
-#lp .warn{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+#lp .tag{color:var(--muted);max-width:300px;margin:16px 0 8px;font-size:16px;line-height:1.5}
+#lp .warn{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:16px}
 
-/* ---------- BUTTONS ---------- */
+/* ---------- BOTONES: planos, uno principal (dorado) y secundarios con borde ---------- */
 #lp .btn{
-  border:none;font-family:var(--f-display);text-transform:uppercase;letter-spacing:.02em;font-weight:400;
-  background:var(--accent);color:#0b1630;font-size:22px;padding:18px 26px;border-radius:18px;
-  cursor:pointer;transition:transform .12s ease, filter .12s ease;width:100%;max-width:360px;
+  border:0;font-family:var(--f-sans);font-weight:700;font-size:16px;letter-spacing:.01em;
+  background:var(--accent);color:var(--navy);min-height:56px;padding:16px 24px;border-radius:var(--r);
+  cursor:pointer;transition:opacity .12s ease;width:100%;max-width:360px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px
 }
-#lp .btn:active{transform:scale(.97);filter:brightness(1.08)}
-#lp .btn.ghost{background:transparent;color:var(--ink);border:2px solid rgba(255,255,255,.25);font-size:16px;padding:14px}
-#lp .btn-row{margin-top:26px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;align-items:center}
+#lp .btn:active{opacity:.85}
+#lp .btn .ico{width:20px;height:20px}
+#lp .btn.ghost{background:transparent;color:var(--ink);border:1px solid rgba(239,232,216,.5)}
+#lp .btn-row{margin-top:24px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:8px;align-items:center}
 
-/* ---------- PLAYERS ---------- */
-#lp #players{padding:30px 24px;justify-content:flex-start}
-#lp .h{font-family:var(--f-display);font-size:40px;text-transform:uppercase;line-height:.95;margin-top:8px;font-weight:400}
-#lp .sub{color:var(--muted);margin:8px 0 22px;font-size:15px}
-#lp .addbar{display:flex;gap:10px;margin-bottom:18px}
-#lp .addbar input{
-  flex:1;min-width:0;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.12);color:#fff;
-  border-radius:14px;padding:16px;font-size:17px;font-family:var(--f-sans);outline:none;user-select:text;-webkit-user-select:text;
+/* ---------- JUGADORES ---------- */
+#lp #players{padding:32px 16px 24px;justify-content:flex-start}
+#lp .h{font-family:var(--f-sans);font-weight:800;font-size:28px;line-height:1.15;letter-spacing:-.01em;margin-top:8px}
+#lp .sub{color:var(--muted);margin:8px 0 24px;font-size:14px}
+#lp .addbar{display:flex;gap:8px;margin-bottom:16px}
+#lp .addbar input,#lp .field input{
+  flex:1;min-width:0;width:100%;background:var(--navy-2);border:1px solid var(--line);color:var(--ink);
+  border-radius:var(--r);padding:16px;font-size:16px;font-family:var(--f-sans);outline:none;user-select:text;-webkit-user-select:text
 }
-#lp .addbar input:focus{border-color:var(--accent)}
-#lp .addbar button{
-  background:var(--accent);color:#0b1630;border:none;border-radius:14px;width:56px;font-size:30px;
-  font-weight:900;cursor:pointer;flex:none
-}
-#lp .chips{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;flex:1;overflow-y:auto}
-#lp .chip{
-  background:rgba(255,255,255,.1);border-radius:40px;padding:10px 16px;font-size:16px;font-weight:500;letter-spacing:0;
-  display:flex;align-items:center;gap:9px;animation:lppop .2s ease
-}
-@keyframes lppop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
-#lp .chip b{font-size:18px;color:var(--accent);cursor:pointer;line-height:1}
-#lp .empty{color:var(--muted);font-size:15px;margin:auto;text-align:center}
+#lp .addbar input:focus,#lp .field input:focus{border-color:var(--accent)}
+#lp .addbar button{background:var(--accent);color:var(--navy);border:0;border-radius:var(--r);width:56px;cursor:pointer;flex:none;display:grid;place-items:center}
+#lp .chips{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;flex:1;overflow-y:auto}
+#lp .chip{background:var(--navy-2);border:1px solid var(--line);border-radius:var(--r);padding:8px 8px 8px 16px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;animation:lppop .2s ease}
+@keyframes lppop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+#lp .chip b{color:var(--muted);cursor:pointer;display:grid;place-items:center;width:24px;height:24px}
+#lp .chip b .ico{width:16px;height:16px}
+#lp .empty{color:var(--muted);font-size:14px;margin:auto;text-align:center}
 #lp #players .btn{margin-top:16px;align-self:center}
+#lp .field{margin-bottom:16px}
 
-/* ---------- MODE SELECT ---------- */
-#lp #modes{padding:26px 22px;justify-content:flex-start}
-#lp .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;align-content:start;overflow-y:auto;padding:6px 2px}
-/* Cuadros de modos: marino sólido + acento discreto por modo */
-#lp .mode{
-  --acc:201,169,110;--top:var(--acc);
-  border-radius:16px;padding:24px 18px 20px;cursor:pointer;display:flex;flex-direction:column;
-  justify-content:space-between;min-height:150px;position:relative;
-  background:linear-gradient(180deg,#18244A 0%,#16213F 55%,#131D38 100%);
-  border:1px solid rgba(var(--acc),.28);box-shadow:0 6px 18px rgba(0,0,0,.28);
-  transition:transform .15s ease,border-color .15s ease
-}
+/* ---------- MODOS ---------- */
+#lp #modes{padding:24px 16px;justify-content:flex-start}
+#lp .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;align-content:start;overflow-y:auto;padding:8px 0}
 #lp #modes .grid{grid-auto-rows:max-content}
-#lp .mode::before{content:"";position:absolute;top:0;left:18px;right:18px;height:2px;border-radius:0 0 2px 2px;background:rgba(var(--top),.85)}
-#lp .mode:active{transform:scale(.98);border-color:rgba(var(--acc),.7)}
-#lp .mode:focus-visible{outline:none;border-color:rgba(var(--acc),.8)}
-#lp .mode .mname{font-family:var(--f-display);font-size:34px;text-transform:uppercase;line-height:.9;color:rgb(var(--acc))}
-#lp .mode .mdesc{font-size:13px;color:rgba(243,238,227,.72);line-height:1.35;margin-top:9px}
-#lp .m-pre{--acc:183,201,138}
-#lp .m-peda{--acc:201,169,110}
-#lp .m-after{--acc:154,147,201}
-#lp .m-mixta{--acc:237,230,214;--top:201,169,110}
-#lp .m-hot{--acc:255,90,106;--top:242,201,122;grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:14px;padding:18px;background:linear-gradient(135deg,#4a0a1c 0%,#2a0712 60%,#16213F 100%)}
-
-/* La Peda · marca Palma Blanca y opciones nuevas */
-#lp .lp-marca{height:46px;width:auto;margin-bottom:18px;opacity:.95}
-#lp .logo span{color:var(--accent)}
-#lp .lp-aviso{background:rgba(201,164,106,.16);border:1px solid rgba(201,164,106,.4);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;margin:4px 0 8px}
+#lp .mode{border-radius:var(--r);padding:24px 16px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;min-height:144px;
+  background:var(--navy-2);border:1px solid var(--line);transition:border-color .15s ease,background-color .15s ease}
+#lp .mode:active{background:var(--navy-3);border-color:var(--accent)}
+#lp .mode:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#lp .mode .mname{font-family:var(--f-sans);font-weight:800;font-size:20px;line-height:1.2;color:var(--ink)}
+#lp .mode .mdesc{font-size:14px;color:var(--muted);line-height:1.4;margin-top:8px}
+#lp .m-hot{grid-column:1/-1;min-height:0;border-color:rgba(201,164,106,.6)}
+#lp .m-hot .mname{color:var(--accent)}
+#lp .lp-aviso{background:var(--navy-2);border:1px solid rgba(201,164,106,.5);border-radius:var(--r);padding:16px;font-size:14px;line-height:1.5;margin:8px 0}
 #lp .lp-aviso[hidden]{display:none}
-#lp .lp-opts{display:grid;gap:8px;margin:6px 0 14px}
-#lp .lp-sw{position:relative;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 14px;cursor:pointer}
+#lp .lp-opts{display:grid;gap:8px;margin:8px 0 16px}
+#lp .lp-sw{position:relative;display:flex;align-items:center;gap:16px;background:var(--navy-2);border:1px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer}
 #lp .lp-sw[hidden]{display:none}
 #lp .lp-sw input{position:absolute;opacity:0;width:1px;height:1px}
-#lp .lp-sw i{flex:none;position:relative;width:46px;height:28px;border-radius:99px;background:rgba(255,255,255,.2);transition:background .2s}
-#lp .lp-sw i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+#lp .lp-sw i{flex:none;position:relative;width:48px;height:28px;border-radius:99px;background:var(--navy-3);transition:background .2s}
+#lp .lp-sw i::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .2s}
 #lp .lp-sw input:checked + i{background:var(--accent)}
-#lp .lp-sw input:checked + i::after{transform:translateX(18px)}
-#lp .lp-sw input:focus-visible + i{outline:2px solid #fff;outline-offset:2px}
-#lp .lp-sw span{font-size:15px;font-weight:500}
-#lp .lp-sw small{display:block;font-size:12.5px;color:var(--muted);font-weight:400;margin-top:2px}
-#lp .miembros{display:grid;gap:4px;margin-top:16px;font-size:14px;color:var(--muted)}
+#lp .lp-sw input:checked + i::after{transform:translateX(20px);background:var(--navy)}
+#lp .lp-sw input:focus-visible + i{outline:2px solid var(--accent);outline-offset:2px}
+#lp .lp-sw span{font-size:16px;font-weight:600}
+#lp .lp-sw small{display:block;font-size:14px;color:var(--muted);font-weight:400;margin-top:4px}
+
+/* ---------- PARTIDA: la pantalla completa del color del reto ---------- */
+#lp #game{padding:0;cursor:pointer}
+#lp .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px;flex:none}
+#lp .topbar .mtag{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);opacity:.85;border:1px solid currentColor;border-radius:var(--r);padding:4px 16px}
+#lp .topbar .x{background:none;border:1px solid rgba(239,232,216,.5);color:var(--ink);width:40px;height:40px;border-radius:var(--r);cursor:pointer;display:grid;place-items:center}
+#lp .topbar .x .ico{width:20px;height:20px}
+#lp .card{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:0;background:none;border:0;border-radius:0}
+#lp .card .num{font-size:12px;font-weight:700;letter-spacing:.24em;color:var(--ink);opacity:.7;margin-bottom:24px}
+#lp .card .txt{font-family:var(--f-display);font-weight:400;font-size:72px;line-height:.95;text-transform:uppercase;letter-spacing:.01em;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+#lp .card .txt.largo{font-size:56px}
+#lp .card .txt.muylargo{font-size:40px;line-height:1}
+#lp .card .txt .name{color:var(--accent)}
+#lp .card .lp-si{margin-top:16px;font-size:16px;font-weight:600;color:var(--ink);opacity:.9}
+#lp .card .lp-si[hidden]{display:none}
+#lp .miembros{display:grid;gap:4px;margin-top:16px;font-size:14px;color:var(--ink);opacity:.8}
 #lp .miembros b{color:var(--accent);font-weight:600}
-#lp .sobrio-nota{margin-top:14px;font-size:13px;color:var(--muted)}
+#lp .sobrio-nota{margin-top:16px;font-size:14px;color:var(--ink);opacity:.8}
 #lp .sobrio-nota[hidden]{display:none}
-#lp .lp-acts{flex:none;display:grid;gap:10px;padding:0 22px calc(18px + env(safe-area-inset-bottom));justify-content:stretch}
+#lp .lp-acts{flex:none;display:grid;gap:8px;padding:0 16px 16px;justify-content:stretch}
 #lp .lp-acts .btn{max-width:none}
-#lp .lp-sig{font-size:22px;padding:16px}
-#lp .lp-tomo{background:rgba(255,255,255,.12);color:#fff;font-size:18px;padding:13px}
+#lp #game .lp-sig{background:var(--ink);color:var(--navy)}
+#lp #game .btn.ghost,#lp .lp-tomo{background:transparent;color:var(--ink);border:1px solid rgba(239,232,216,.5)}
 #lp .lp-tomo:disabled{opacity:.6}
 #lp .lp-tomo[hidden]{display:none}
-#lp .lp-acts-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#lp .lp-acts-row .btn{font-size:16px;padding:12px 8px}
+#lp .lp-acts-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #lp .lp-acts-row .btn:disabled{opacity:.35}
 #lp #game .hint{display:none}
-#lp .lp-link{background:none;border:0;color:var(--muted);font:500 14px var(--f-sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}
-#lp .lp-preview{position:fixed;inset:0;z-index:40;background:rgba(5,10,24,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));text-align:center}
-#lp .lp-preview img{max-height:66dvh;max-width:100%;border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.5);-webkit-touch-callout:default;user-select:auto}
+#lp .lp-link{background:none;border:0;color:var(--muted);font:500 14px var(--f-sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}
+#lp .lp-preview{position:fixed;inset:0;z-index:40;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));text-align:center}
+#lp .lp-preview img{max-height:66dvh;max-width:100%;border-radius:var(--r);border:1px solid var(--line);-webkit-touch-callout:default;user-select:auto}
 #lp .lp-preview p{font-size:14px;color:var(--muted);max-width:32ch}
-#lp .lp-prev-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,360px)}
-#lp .lp-prev-acts .btn{font-size:17px;padding:14px;text-decoration:none;display:block;text-align:center}
-#lp .field{margin-bottom:14px}
-#lp .field input{
-  width:100%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.12);color:#fff;
-  border-radius:14px;padding:16px;font-size:17px;font-family:var(--f-sans);outline:none;user-select:text;-webkit-user-select:text;
-}
-#lp .field input:focus{border-color:var(--accent)}
-
-/* ---------- GAME ---------- */
-#lp #game{padding:0;cursor:pointer}
-#lp .topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;flex:none}
-#lp .topbar .mtag{font-family:var(--f-display);font-size:18px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}
-#lp .topbar .x{background:rgba(255,255,255,.1);border:none;color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer}
-#lp .card{
-  flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;
-  text-align:center;padding:24px 28px;gap:0;background:none;border:0;border-radius:0
-}
-#lp .card .num{font-family:var(--f-display);font-size:15px;letter-spacing:.3em;color:var(--muted);margin-bottom:22px}
-#lp .card .txt{
-  font-family:var(--f-display);font-size:clamp(30px,8.5vw,52px);line-height:1.02;text-transform:uppercase;
-  letter-spacing:-.01em
-}
-#lp .card .txt .name{color:var(--accent)}
-#lp .card .txt{color:#F3EEE3}
-#lp-app.tema{background:radial-gradient(90% 42% at 50% 0%, var(--glow, transparent) 0%, transparent 100%), linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%)}
-#lp .hint{text-align:center;color:var(--muted);font-size:13px;letter-spacing:.22em;text-transform:uppercase;padding:0 0 30px;flex:none;animation:lppulse 1.8s ease-in-out infinite}
-@keyframes lppulse{0%,100%{opacity:.4}50%{opacity:.9}}
-#lp .swap{animation:lpswap .3s ease}
-@keyframes lpswap{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+#lp .lp-prev-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,360px)}
+#lp .lp-prev-acts .btn{text-decoration:none;display:flex;text-align:center}
+#lp .swap{animation:lpswap .32s ease-out}
+@keyframes lpswap{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#lp-app.jugando::before{animation:none}#lp .swap{animation:none}}
 
 /* ===== Tómala (Modo Antro) ===== */
 #tm{
@@ -498,7 +474,7 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
     <img class="lp-marca" id="lpLogo" alt="Palma Blanca">
     <div class="kicker">+18 · Juego para tomar</div>
     <h1 class="logo">La<span>Peda</span></h1>
-    <p class="tag">Hecho para la fiesta. Agrega a tus amigos, elige un modo y deja que las cartas decidan tu suerte.</p>
+    <p class="tag">Agrega a tus amigos, elige un modo y que las cartas decidan.</p>
     <div class="btn-row">
       <button class="btn" data-lp="go('players')">Empezar</button>
     </div>
@@ -511,30 +487,30 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
   <section id="players" class="screen">
     <div class="kicker">Paso 1</div>
     <h2 class="h">¿Quién<br>juega?</h2>
-    <p class="sub">Agrega mínimo 2 jugadores.</p>
+    <p class="sub">Mínimo 2 jugadores.</p>
     <div class="addbar">
       <input id="nameInput" type="text" placeholder="Nombre" maxlength="14" autocomplete="off">
-      <button data-lp="addPlayer()">+</button>
+      <button data-lp="addPlayer()" aria-label="Agregar jugador"><i data-i="plus"></i></button>
     </div>
-    <div id="chips" class="chips"><p class="empty">Aún no hay nadie</p></div>
+    <div id="chips" class="chips"><p class="empty">Todavía no hay nadie</p></div>
     <p class="lp-aviso" id="lpAviso" hidden></p>
     <button class="btn" id="toModes" data-lp="go('modes')" style="opacity:.4;pointer-events:none">Elegir modo</button>
   </section>
 
   <!-- MODES -->
   <section id="modes" class="screen">
-    <div class="kicker">Paso 2 · Elige tu nivel</div>
+    <div class="kicker">Paso 2</div>
     <h2 class="h" style="margin-bottom:4px">Modos</h2>
     <div class="lp-opts">
-      <label class="lp-sw"><input type="checkbox" id="optSobrio"><i aria-hidden="true"></i><span>Hoy no tomamos alcohol<small>Los tragos y shots se vuelven agua.</small></span></label>
+      <label class="lp-sw"><input type="checkbox" id="optSobrio"><i aria-hidden="true"></i><span>Hoy no tomamos alcohol<small>Los tragos y shots se vuelven agua</small></span></label>
       <label class="lp-sw" id="optEqWrap" hidden><input type="checkbox" id="optEquipos"><i aria-hidden="true"></i><span>Jugar por equipos<small id="optEqTxt"></small></span></label>
     </div>
     <div class="grid">
       <div class="mode m-hot" data-lp="startMode('hot')">
-        <div><div class="mname">Hot</div><div class="mdesc">Besos, confesiones y retos atrevidos. Siempre puedes pasar y tomar.</div></div>
+        <div><div class="mname">Hot</div><div class="mdesc">Besos, confesiones y retos atrevidos. Siempre puedes pasar.</div></div>
       </div>
       <div class="mode m-pre" data-lp="startMode('pre')">
-        <div><div class="mname">Pre</div><div class="mdesc">Calentamiento. Nadie ha empezado a tomar.</div></div>
+        <div><div class="mname">Pre</div><div class="mdesc">Para calentar. Nadie ha empezado a tomar.</div></div>
       </div>
       <div class="mode m-peda" data-lp="startMode('peda')">
         <div><div class="mname">Peda</div><div class="mdesc">Saquen los shots. Vida rockstar.</div></div>
@@ -543,7 +519,7 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
         <div><div class="mname">After</div><div class="mdesc">Ya están bien pedos. A confesar.</div></div>
       </div>
       <div class="mode m-mixta" data-lp="startMode('mixta')">
-        <div><div class="mname">Mixta</div><div class="mdesc">Todo revuelto: pre, peda y after.</div></div>
+        <div><div class="mname">Mixta</div><div class="mdesc">Pre, peda y after revueltos.</div></div>
       </div>
     </div>
     <button class="btn ghost" style="margin-top:16px;max-width:none" data-lp="go('players')"><i data-i="chevron-left"></i>Jugadores</button>
@@ -558,6 +534,7 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
     <div class="card">
       <div class="num" id="cardNum">CARTA 1</div>
       <div class="txt" id="cardTxt"></div>
+      <p class="lp-si" id="cardSi" hidden></p>
       <div class="miembros" id="cardMiembros"></div>
       <p class="sobrio-nota" id="sobrioNota" hidden>Sin alcohol: los tragos son de agua</p>
     </div>
@@ -574,7 +551,7 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
     <h2 class="h">Resumen de<br>la peda</h2>
     <div id="rsBody"></div>
     <div class="btn-row" style="max-width:none;margin-top:6px">
-      <button class="btn" data-lp="shareSummary()">Compartir imagen del resumen</button>
+      <button class="btn" data-lp="shareSummary()">Compartir resumen</button>
       <button class="lp-link" type="button" data-lp="copiarResumen()">o copiarlo como texto</button>
       <button class="btn ghost" style="max-width:none" data-lp="go('modes')">Jugar otra</button>
     </div>
@@ -896,16 +873,15 @@ const LPD = window.LAPEDA_DATA || {};
 const limpia = a => (Array.isArray(a) ? a : []).filter(t => typeof t === 'string' && t.trim());
 const RETOS = { pre: limpia(LPD.pre), peda: limpia(LPD.peda), after: limpia(LPD.after), hot: limpia(LPD.hot) };
 
-/* Colores de Palma Blanca: azul marino, hueso, dorado kraft y azul rey */
-const BASE_THEME = { bg1: '#0b1630', bg2: '#1c2f5c', accent: '#c9a46a' };
-const THEMES = {
-  /* Mismo azul marino para todos; cada modo solo cambia su acento (igual que en los cuadros de Modos) */
-  pre:   { bg1: '#0b1630', bg2: '#13204a', accent: '#B7C98A', tag: 'Pre' },
-  peda:  { bg1: '#0b1630', bg2: '#13204a', accent: '#C9A96E', tag: 'Peda' },
-  after: { bg1: '#0b1630', bg2: '#13204a', accent: '#9A93C9', tag: 'After' },
-  mixta: { bg1: '#0b1630', bg2: '#13204a', accent: '#EDE6D6', tag: 'Mixta' },
-  hot:   { bg1: '#1a0610', bg2: '#4a0a1c', accent: '#FF5A6A', tag: 'Hot' }
-};
+/* Toda La Peda va en azul marino. Al jugar, la pantalla se pinta del color del reto:
+   Hot en verde botella; Pre, Peda, After y Mixta (retos de tomar) en vino;
+   con «Hoy no tomamos alcohol», en azul profundo. */
+const BASE_THEME = { tag: '' };
+const THEMES = { pre: { tag: 'Pre' }, peda: { tag: 'Peda' }, after: { tag: 'After' }, mixta: { tag: 'Mixta' }, hot: { tag: 'Hot' } };
+const COLOR_RETO = { tomar: '#6B1E2E', hot: '#1F4A38', sinAlcohol: '#1B3470' };
+const colorModo = m => m === 'hot' ? COLOR_RETO.hot : sinAlcohol ? COLOR_RETO.sinAlcohol : COLOR_RETO.tomar;
+/* «Si no quiere, tú tomas.» sale abajo de la carta, en chico */
+const LP_SI_NO = /\s*Si no quiere, tú tomas\.\s*$/i;
 
 /* Lo que se guarda en este cel (con try/catch por si el navegador lo bloquea) */
 const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -918,16 +894,17 @@ function guardarJugadores() { LS.set('lp_jugadores', JSON.stringify(players)); }
 function go(id) {
   document.querySelectorAll('#lp .screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  if (id === 'intro' || id === 'players' || id === 'modes') setTheme(BASE_THEME);
+  if (id !== 'game') setTheme(BASE_THEME);
   if (id === 'modes') pintarOpciones();
 }
 function setTheme(t) {
-  const r = document.getElementById('lp').style;
-  r.setProperty('--bg1', t.bg1); r.setProperty('--bg2', t.bg2); r.setProperty('--accent', t.accent);
-  /* brillo radial muy suave del color del modo, arriba */
-  const h = String(t.accent).replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16);
-  r.setProperty('--glow', `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},.13)`);
-  const app = document.getElementById('lp-app'); if (app) app.classList.add('tema');
+  const app = document.getElementById('lp-app'), meta = document.querySelector('meta[name="theme-color"]');
+  const color = t && t.color;
+  if (app) {
+    app.classList.remove('jugando');
+    if (color) { app.style.setProperty('--reto', color); void app.offsetWidth; app.classList.add('jugando'); }
+  }
+  if (meta) meta.setAttribute('content', color || '#0f1d3a');
 }
 
 /* ====== JUGADORES ====== */
@@ -941,7 +918,7 @@ function addPlayer() {
     name = players.find(p => p.toLowerCase() === name.toLowerCase());
     let k = 2; while (existe(`${name} ${k}`)) k++;
     const nuevo = `${name} ${k}`.slice(0, 16);
-    lpToast(`Ya hay un «${name}». Le pusimos «${nuevo}».`);
+    lpToast(`Ya hay un «${name}». Queda como «${nuevo}».`);
     name = nuevo;
   }
   players.push(name); guardarJugadores();
@@ -952,12 +929,12 @@ function removePlayer(i) { players.splice(i, 1); guardarJugadores(); renderChips
 function renderChips() {
   const box = document.getElementById('chips');
   box.innerHTML = players.length
-    ? players.map((p, i) => `<span class="chip">${escapeHtml(p)} <b data-lp="removePlayer(${i})" role="button" aria-label="Quitar a ${escapeHtml(p)}">×</b></span>`).join('')
-    : '<p class="empty">Aún no hay nadie</p>';
+    ? players.map((p, i) => `<span class="chip">${escapeHtml(p)} <b data-lp="removePlayer(${i})" role="button" aria-label="Quitar a ${escapeHtml(p)}">${PBI('x')}</b></span>`).join('')
+    : '<p class="empty">Todavía no hay nadie</p>';
   const btn = document.getElementById('toModes'), ok = players.length >= 2;
   btn.style.opacity = ok ? '1' : '.4'; btn.style.pointerEvents = ok ? 'auto' : 'none';
   const av = document.getElementById('lpAviso');
-  if (av) { av.hidden = players.length <= 8; av.textContent = `Son ${players.length}: con tantos, conviene jugar por equipos para que te toque más seguido. Lo activas en el siguiente paso.`; }
+  if (av) { av.hidden = players.length <= 8; av.textContent = `Son ${players.length}. Mejor jueguen por equipos: lo activas en el siguiente paso.`; }
 }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
@@ -994,7 +971,7 @@ function startMode(m) {
   if (!THEMES[m]) return;
   mode = m; count = 0; cola = []; ultimoJ = null; repetirJ = false; bolsa = []; ultimaCarta = null; historial = [];
   unidades = armarUnidades(); resetStats();
-  setTheme(THEMES[m]);
+  setTheme({ color: colorModo(m) });
   document.getElementById('gameTag').textContent = THEMES[m].tag + (sinAlcohol ? ' · sin alcohol' : '') + (porEquipos && players.length >= 6 ? ' · equipos' : '');
   go('game');
   nextCard();
@@ -1042,11 +1019,12 @@ function nextCard(e) {
   const j = (repetirJ && ultimoJ) ? ultimoJ : (nextInRotation() || { name: 'Alguien', miembros: null });
   repetirJ = false; ultimoJ = j;
   const otros = unidades.filter(u => u !== j), j2 = otros.length ? otros[Math.floor(Math.random() * otros.length)] : j;
-  const html = fillNames(card.text, j, j2);
+  const siNo = LP_SI_NO.test(card.text) ? (sinAlcohol ? 'Si no quiere, tú tomas agua.' : 'Si no quiere, tú tomas.') : '';
+  const html = fillNames(card.text.replace(LP_SI_NO, '').replace(/\.\s*$/, ''), j, j2);   // sin punto final en grande
   const usa = card.text.includes('{j}') || card.text.includes('{j2}');
   const mm = [j, j2].filter((u, i) => u.miembros && (i === 0 ? card.text.includes('{j}') : card.text.includes('{j2}')));
   historial.push({
-    card, j, html, track: ultimoTrack, tomado: false,
+    card, j, html, siNo, largo: card.text.replace(LP_SI_NO, '').length, track: ultimoTrack, tomado: false,
     num: 'CARTA ' + count + (mode === 'mixta' ? ' · ' + THEMES[card.cat].tag.toUpperCase() : ''),
     miembros: (usa && mm.length) ? mm.map(u => `<span><b>${escapeHtml(u.name)}:</b> ${escapeHtml(u.miembros.join(', '))}</span>`).join('') : ''
   });
@@ -1058,6 +1036,9 @@ function mostrarCarta() {
   const txt = document.getElementById('cardTxt');
   document.getElementById('cardNum').textContent = c.num;
   txt.innerHTML = c.html;
+  txt.className = 'txt' + (c.largo > 90 ? ' muylargo' : c.largo > 48 ? ' largo' : '');
+  const si = document.getElementById('cardSi'); if (si) { si.textContent = c.siNo || ''; si.hidden = !c.siNo; }
+  try { const ua = navigator.userActivation; if (navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(15); } catch (e) {}
   document.getElementById('cardMiembros').innerHTML = c.miembros;
   document.getElementById('sobrioNota').hidden = !sinAlcohol;
   const puede = Array.isArray(c.track) && c.track.some(([, k]) => k > 0);
@@ -1202,7 +1183,7 @@ async function copiarResumen(e) {
   try { await navigator.clipboard.writeText(t); lpToast('Copiado. Pégalo en tu grupo de WhatsApp.'); }
   catch (err) { try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (er) {} lpToast('No se pudo copiar en este navegador.'); }
 }
-function lpToast(m) { let el = document.getElementById('lpToast'); if (!el) { el = document.createElement('div'); el.id = 'lpToast'; el.setAttribute('role', 'status'); el.style.cssText = 'position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--accent);color:#0b1630;padding:12px 16px;border-radius:14px;font-weight:700;font-size:14px;z-index:30;width:max-content;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none'; document.getElementById('lp-app').appendChild(el); } el.textContent = m; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 2600); }
+function lpToast(m) { let el = document.getElementById('lpToast'); if (!el) { el = document.createElement('div'); el.id = 'lpToast'; el.setAttribute('role', 'status'); el.style.cssText = 'position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);background:#efe8d8;color:#0f1d3a;padding:16px;border-radius:12px;font-weight:600;font-size:14px;z-index:30;width:max-content;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none'; document.getElementById('lp-app').appendChild(el); } el.textContent = m; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 2600); }
 
 /* Botones del HTML (data-lp), sin código en línea */
 (function () {

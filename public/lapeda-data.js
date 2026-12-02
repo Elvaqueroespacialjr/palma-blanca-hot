@@ -9,6 +9,8 @@
    - Si escribes "toma 1", "toman 2", etc., el resumen lo cuenta como
      tragos. Con "Hoy no tomamos alcohol" se vuelven tragos de agua.
    - Si tu texto lleva comillas, usa ‘ ’ o « » en lugar de "".
+   - Retos con otra persona: terminan con «Si no quiere, tú tomas.».
+     En la pantalla esa frase sale abajo, en chico.
    ===================================================================== */
 
 window.LAPEDA_DATA = {
@@ -16,7 +18,7 @@ window.LAPEDA_DATA = {
   /* ---------- PRE: calentamiento ---------- */
   pre: [
     "El que tenga el cumpleaños más cercano toma 1.",
-    "{j}, elige a alguien para que tome contigo.",
+    "{j}, elige a alguien para que tome contigo. Si no quiere, tú tomas.",
     "Todos los que traen tenis toman 1.",
     "{j} y {j2}: piedra, papel o tijera. El que pierde toma 1.",
     "El último en tocar el piso toma 1.",
@@ -42,7 +44,7 @@ window.LAPEDA_DATA = {
     "Los que nacieron en la misma estación del año que {j} brindan juntos.",
     "{j} dice el nombre de todos en la mesa en 10 segundos. Si falla, toma 1.",
     "El último que haya viajado en avión reparte 1.",
-    "{j} y {j2} intercambian lugar hasta la siguiente ronda.",
+    "{j} y {j2} intercambian lugar hasta la siguiente ronda. Si no quiere, tú tomas.",
     "Todos los que traigan algo negro toman 1.",
     "{j}, adivina el signo zodiacal de {j2}. Si fallas, tomas 1.",
     "El que tenga más apps abiertas en el cel toma 1.",
@@ -61,7 +63,7 @@ window.LAPEDA_DATA = {
   peda: [
     "Shot grupal de Palma Blanca. ¡Salud!",
     "{j} se echa un shot.",
-    "{j} y {j2} se echan un shot juntos.",
+    "{j} y {j2} se echan un shot juntos. Si no quiere, tú tomas.",
     "El que perdió el último juego toma 2.",
     "Cascada: empieza {j}. Nadie para hasta que el de antes pare.",
     "{j} elige: shot o reto que le ponga la mesa.",
@@ -70,9 +72,9 @@ window.LAPEDA_DATA = {
     "El que traiga algo rojo se salva. Los demás toman 1.",
     "{j} dice el abecedario al revés o toma 1.",
     "{j}, termínate tu bebida. Si es grande, con la mitad basta.",
-    "{j} gira y señala a alguien. Esa persona toma 1.",
+    "{j} elige a alguien. Esa persona toma 1. Si no quiere, tú tomas.",
     "Aguanten la risa 10 segundos. El primero que se ría toma.",
-    "{j} y {j2} intercambian bebidas por una ronda.",
+    "{j} y {j2} intercambian bebidas por una ronda. Si no quiere, tú tomas.",
     "{j} lanza una moneda. Cara toma 1, cruz reparte 1.",
     "Los últimos 2 en levantar la mano toman 1.",
     "{j} inventa una regla para la mesa. El que la rompa, toma.",
@@ -85,7 +87,7 @@ window.LAPEDA_DATA = {
     "Brindis con Palma Blanca por {j2}. {j} dice por qué.",
     "{j} dice 3 palabras que rimen con «palma». Si no puede, toma 1.",
     "Ronda de agua para todos. Sí cuenta, y mañana lo agradecen.",
-    "{j} elige un compañero de shot para el resto de la ronda: {j2} o quien quiera.",
+    "{j} elige un compañero de shot para el resto de la ronda: {j2} o quien quiera. Si no quiere, tú tomas.",
     "El que haya dicho «ya me voy» hoy toma 1.",
     "{j} narra lo que pasa en la mesa como partido de futbol. Si se ríe, toma.",
     "Todos los que ya mandaron una historia hoy toman 1.",
@@ -95,10 +97,10 @@ window.LAPEDA_DATA = {
     "El que tenga el nombre más largo reparte 2.",
     "{j}, haz una porra para la mesa o toma 1.",
     "Todos los que estén sentados a la derecha de {j} toman 1.",
-    "{j} y {j2} brindan con los brazos entrelazados.",
+    "{j} y {j2} brindan con los brazos entrelazados. Si no quiere, tú tomas.",
     "El que tenga más fotos de comida en el cel toma 1.",
     "{j} dice algo que nunca ha hecho. Quien sí lo haya hecho, toma 1.",
-    "Shot de la amistad: {j} elige con quién se lo toma."
+    "Shot de la amistad: {j} elige con quién se lo toma. Si no quiere, tú tomas."
   ],
 
   /* ---------- AFTER: a platicar ---------- */
@@ -147,39 +149,39 @@ window.LAPEDA_DATA = {
 
   /* ---------- HOT: retos atrevidos (siempre se vale decir «paso» y tomar) ---------- */
   hot: [
-    "{j}, dale un beso en el cachete a quien tú elijas o toma 1.",
+    "{j}, dale un beso en el cachete a quien tú elijas o toma 1. Si no quiere, tú tomas.",
     "{j}, ¿a quién de la mesa besarías? Dilo o toma 2.",
     "{j} y {j2}: 10 segundos de contacto visual. El primero que se ría toma 1.",
-    "{j}, susúrrale algo atrevido al oído a {j2} o toma 1.",
+    "{j}, susúrrale algo atrevido al oído a {j2} o toma 1. Si no quiere, tú tomas.",
     "{j}, dile a {j2} qué es lo que más te gusta de su físico o toma 1.",
     "Todos los que tengan crush en esta mesa toman 1. Sin decir quién.",
-    "{j}, baila pegadito con {j2} durante una canción o toma 2.",
-    "{j}, elige a alguien para que se siente en tus piernas una ronda o toma 1.",
+    "{j}, baila pegadito con {j2} durante una canción o toma 2. Si no quiere, tú tomas.",
+    "{j}, elige a alguien para que se siente en tus piernas una ronda o toma 1. Si no quiere, tú tomas.",
     "{j}, cuenta tu peor beso o toma 2.",
     "{j}, ¿quién de la mesa tiene los labios más bonitos? Dilo o toma 1.",
     "Yo nunca he besado a alguien de esta mesa. Quien sí, toma 1.",
     "Yo nunca he mandado un mensaje del que me arrepentí. Quien sí, toma 1.",
-    "{j}, abraza a {j2} por 10 segundos o toma 1.",
+    "{j}, abraza a {j2} por 10 segundos o toma 1. Si no quiere, tú tomas.",
     "{j}, enséñale a la mesa el último emoji que le mandaste a tu crush o toma 2.",
     "Voten: ¿quién de la mesa liga más? Esa persona toma 1.",
     "{j}, haz tu mejor cara de seductor/a. Si alguien se ríe, todos toman 1.",
     "{j}, dale tu mejor línea para ligar a {j2}. Si {j2} sonríe, {j2} toma 1.",
-    "{j}, ¿beso o shot? Elige y cúmplelo con quien tú quieras.",
-    "{j} y {j2}: piedra, papel o tijera. El que gane elige: beso en el cachete o shot para el que perdió.",
+    "{j}, ¿beso o shot? Elige y cúmplelo con quien tú quieras. Si no quiere, tú tomas.",
+    "{j} y {j2}: piedra, papel o tijera. El que gane elige: beso en el cachete o shot para el que perdió. Si no quiere, tú tomas.",
     "{j}, confiesa quién te parece más guapo/a de la mesa o toma 2.",
-    "{j}, tómale la mano a {j2} hasta tu próximo turno o toma 1.",
+    "{j}, tómale la mano a {j2} hasta tu próximo turno o toma 1. Si no quiere, tú tomas.",
     "Todos los solteros toman 1. Los que «están saliendo con alguien», toman 2.",
     "{j}, cuenta en dónde fue tu beso más random o toma 2.",
-    "{j}, cambia de lugar y siéntate junto a quien te guste o toma 1.",
+    "{j}, cambia de lugar y siéntate junto a quien te guste o toma 1. Si no quiere, tú tomas.",
     "{j}, ¿a quién de la mesa llevarías a una cita? Dilo o toma 2.",
-    "{j}, dale un masaje de hombros de 20 segundos a {j2} o toma 1.",
+    "{j}, dale un masaje de hombros de 20 segundos a {j2} o toma 1. Si no quiere, tú tomas.",
     "{j}, imita cómo coqueteas. Si a la mesa no le convence, toma 1.",
     "{j}, lee en voz alta el último mensaje que le mandaste a tu crush o toma 3.",
-    "{j} elige a dos personas de la mesa para que brinden con los brazos entrelazados.",
+    "{j} elige a dos personas de la mesa para que brinden con los brazos entrelazados. Si no quiere, tú tomas.",
     "Kiss or slap: {j} elige a alguien. Esa persona decide: beso en el cachete o palmadita en la mano. Si nadie se anima, los dos toman 1.",
     "{j}, ¿qué es lo primero que te fijas en alguien? Contesta o toma 1.",
     "{j}, dile un piropo a cada persona de la mesa. Si te trabas, toma 1.",
     "{j}, ¿tu crush está en esta mesa? Sí o no. Si no contestas, toma 2.",
-    "Shot de la tensión: {j} elige con quién se lo toma, mirándose a los ojos."
+    "Shot de la tensión: {j} elige con quién se lo toma, mirándose a los ojos. Si no quiere, tú tomas."
   ]
 };

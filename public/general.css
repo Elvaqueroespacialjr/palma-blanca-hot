@@ -47,7 +47,7 @@
 .pb-nav-mark{display:block;height:24px;width:48px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
 .pb-nav-claro{color:#0f1d3a;background:#efe8d8;border-bottom-color:rgba(15,29,58,.16)}
 .pb-nav-claro .pb-nav-atras,.pb-nav-claro .pb-nav-casa{color:#0f1d3a!important}
-.pb-nav-juego{background:#0f1d3a}
+.pb-nav-juego{background:transparent;border-bottom-color:transparent}
 .pb-nav-juego .pb-nav-mark{opacity:.7}
 .pb-nav button:focus-visible{outline:2px solid #c9a46a;outline-offset:2px}
 /* Los botones viejos de cada sección se esconden y el contenido deja espacio para la barra */
