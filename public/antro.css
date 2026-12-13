@@ -7,7 +7,7 @@
 #tm .cam-top{flex:none;max-width:460px;width:100%;margin:0 auto}
 #tm .cam .h-lg{font-size:40px}
 #tm .cam-k{font-weight:700;font-size:16px;margin-bottom:8px}
-#tm .cam-view{position:relative;flex:1;min-height:220px;max-height:62dvh;width:100%;max-width:460px;margin:0 auto;border-radius:12px;overflow:hidden;background:#0f1d3a;border:2px solid var(--gold);display:grid;place-items:center}
+#tm .cam-view{position:relative;flex:1;min-height:220px;max-height:62dvh;width:100%;max-width:460px;margin:0 auto;border-radius:12px;overflow:hidden;background:var(--navy);border:2px solid var(--gold);display:grid;place-items:center}
 #tm .cam-view video,#tm .cam-view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #tm .cam-view video.mirror{transform:scaleX(-1)}
 #tm .cam-view [hidden]{display:none}
@@ -21,7 +21,7 @@
 #tm .link-btn{background:none;border:0;padding:8px 0 0;color:var(--gold);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 /* Ruleta: plana, azul marino y dorado mate, sin sombras */
-#tm .rl-wrap{position:relative;width:min(344px,86vw,48dvh);margin:32px auto 24px}
+#tm .rl-wrap{position:relative;width:min(400px,92vw,calc(100dvh - 400px));min-width:min(280px,86vw);margin:24px auto}
 #tm .rl-wrap svg#rsvg2{display:block;width:100%;height:auto;cursor:pointer;touch-action:manipulation}
 #tm #rueda2{transform-origin:160px 160px;will-change:transform}
 #tm .cam-acts .row2 .btn{font-size:16px}
@@ -36,9 +36,9 @@
 #tm .ov .acc2[hidden]{display:none}
 #tm .ov .acc2 .btn{min-height:56px}
 /* Premios: dorado mostaza plano */
-#tm .ov-oro{background:#B8892B;color:#0f1d3a}
+#tm .ov-oro{background:#B8892B;color:var(--navy)}
 #tm .ov-oro .big{font-size:56px}
-#tm .oro-flash{position:fixed;inset:0;z-index:101;pointer-events:none;background:#c9a46a;animation:oroflash 1s ease-out forwards}
+#tm .oro-flash{position:fixed;inset:0;z-index:101;pointer-events:none;background:var(--gold);animation:oroflash 1s ease-out forwards}
 @keyframes oroflash{0%{opacity:0}12%{opacity:.5}100%{opacity:0}}
 #tm .conf2{position:fixed;top:-24px;z-index:102;width:8px;height:16px;border-radius:2px;pointer-events:none;animation-name:caer;animation-timing-function:cubic-bezier(.25,.6,.4,1);animation-fill-mode:forwards}
 @keyframes caer{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
@@ -59,10 +59,10 @@
 #tm .post-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:16px 16px}
 #tm .post-h b{font-family:var(--f-sans);font-weight:800;font-size:20px;color:var(--cream);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tm .post-h span{font-size:12px;color:var(--muted);white-space:nowrap}
-#tm .post img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#0f1d3a}
+#tm .post img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--navy)}
 #tm .post-f{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 16px;font-size:14px;color:var(--gold-2)}
 #tm .post-del{background:none;border:0;color:var(--muted);font-size:12px;text-decoration:underline;text-underline-offset:3px;padding:8px 0;cursor:pointer;opacity:.8;white-space:nowrap}
-#tm .muro-vacio{border:2px dashed var(--line);border-radius:12px;padding:24px 16px;text-align:center;display:flex;flex-direction:column;gap:8px}
+#tm .muro-vacio{border:1px dashed var(--line);border-radius:12px;padding:24px 16px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #tm .muro-vacio b{font-family:var(--f-sans);font-weight:800;font-size:28px}
 #tm .muro-vacio span{font-size:14px;color:var(--muted)}
 #tm .muro-load{text-align:center;padding:24px 0}
@@ -109,10 +109,15 @@
 
 /* ===== Pantalla del reto: se pinta completa del color de su tipo, de abajo hacia arriba =====
    Cubre el 100% (también la franja de arriba y la de abajo del celular) y queda encima de la barra. */
-#tm .ov.ov-reto{z-index:100;background:transparent;color:var(--fg,#efe8d8);animation:none;isolation:isolate;
+#tm .ov.ov-reto{z-index:100;background:transparent;color:var(--fg,var(--cream));animation:none;isolation:isolate;
   padding:calc(24px + env(safe-area-inset-top)) 24px calc(16px + env(safe-area-inset-bottom))}
 #tm .ov-reto::before{content:"";position:fixed;inset:-2px;z-index:-1;background:var(--reto);transform-origin:50% 100%;animation:retoLlena .42s cubic-bezier(.22,.8,.3,1) both}
-#tm .ov-reto .rl-centro,#tm .ov-reto .acc2{animation:retoEntra .32s ease-out .34s both}
+/* Revelar el reto: el color sube y luego entran, escalonados, la etiqueta, el texto, la regla y los botones */
+#tm .ov-reto .rl-centro>*{animation:retoEntra .32s var(--ease) both;animation-delay:.3s}
+#tm .ov-reto .rl-centro>.big,#tm .ov-reto .rl-centro>.rl-regla{animation-delay:.36s}
+#tm .ov-reto .rl-centro>.rl-si,#tm .ov-reto .rl-centro>.rl-linea,#tm .ov-reto .rl-centro>.ins,#tm .ov-reto .rl-centro>.cuenta{animation-delay:.44s}
+#tm .ov-reto .rl-centro>.rl-regla-chica,#tm .ov-reto .rl-centro>.mv-podio,#tm .ov-reto .rl-centro>.mv-rodillos{animation-delay:.5s}
+#tm .ov-reto .acc2{animation:retoEntra .32s var(--ease) .52s both}
 @keyframes retoLlena{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes retoEntra{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 #tm .ov-reto .eti.rl-eti{background:transparent!important;color:inherit!important;border:1px solid currentColor;opacity:.85}
@@ -127,33 +132,41 @@
 #tm .ov-reto .rl-b{background:var(--cream);color:var(--navy)}
 #tm .ov-reto .rl-b2{color:inherit;border-color:currentColor;opacity:.9}
 #tm .ov-reto.osc .rl-b{background:var(--navy);color:var(--cream)}
-@media (prefers-reduced-motion:reduce){#tm .ov-reto::before{animation:none}#tm .ov-reto .rl-centro,#tm .ov-reto .acc2{animation:retoEntra .01s both}}
+@media (prefers-reduced-motion:reduce){#tm .ov-reto::before{animation:none}#tm .ov-reto .rl-centro>*,#tm .ov-reto .acc2{animation:retoEntra .01s both}}
 
 /* Pestaña RETOS: un reto a la vez, en grande */
 #tm .ra-carta{margin-top:16px;min-height:46dvh;border:0;border-radius:12px;background:#1F4A38;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px;gap:16px}
-#tm .ra-k{font-family:var(--f-sans);font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#efe8d8;border:1px solid currentColor;border-radius:12px;padding:4px 16px;opacity:.85}
-#tm .ra-txt{font-family:var(--f-display);font-weight:400;text-transform:uppercase;color:#efe8d8;font-size:56px;line-height:.95;text-wrap:balance;overflow-wrap:anywhere}
+#tm .ra-k{font-family:var(--f-sans);font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--cream);border:1px solid currentColor;border-radius:12px;padding:4px 16px;opacity:.85}
+#tm .ra-txt{font-family:var(--f-display);font-weight:400;text-transform:uppercase;color:var(--cream);font-size:56px;line-height:.95;text-wrap:balance;overflow-wrap:anywhere}
 #tm .ra-si{font-size:16px;font-weight:600;color:var(--cream);opacity:.9}
-#tm .ra-pts{font-family:var(--f-sans);font-weight:800;font-size:28px;color:#c9a46a}
+#tm .ra-pts{font-family:var(--f-sans);font-weight:800;font-size:28px;color:var(--gold)}
 #tm .ra-acc{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 #tm .ra-acc .btn{width:100%;min-height:56px}
 #tm .ra-shot{letter-spacing:.01em}
 
 /* Ranking */
 #tm .rk{margin-top:16px;display:flex;flex-direction:column;gap:8px}
-#tm .rk-fila{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;background:#0f1d3a;border:1.5px solid rgba(239,232,216,.16);border-radius:12px;padding:16px 16px;font-family:var(--f-sans);text-transform:uppercase}
-#tm .rk-pos{font-weight:800;font-size:28px;color:#efe8d8;opacity:.7;text-align:center}
-#tm .rk-nick{font-weight:700;font-size:20px;color:#efe8d8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tm .rk-pts{font-weight:800;font-size:28px;color:#c9a46a}
-#tm .rk-fila.podio{background:#c9a46a;border-color:#c9a46a}
-#tm .rk-fila.podio .rk-pos,#tm .rk-fila.podio .rk-nick,#tm .rk-fila.podio .rk-pts{color:#0f1d3a;opacity:1}
+#tm .rk-fila{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;background:var(--navy);border:1.5px solid rgba(239,232,216,.16);border-radius:12px;padding:16px 16px;font-family:var(--f-sans);text-transform:uppercase}
+#tm .rk-pos{font-weight:800;font-size:28px;color:var(--cream);opacity:.7;text-align:center}
+#tm .rk-nick{font-weight:700;font-size:20px;color:var(--cream);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tm .rk-pts{font-weight:800;font-size:28px;color:var(--gold)}
+#tm .rk-fila.podio{background:var(--gold);border-color:var(--gold)}
+#tm .rk-fila.podio .rk-pos,#tm .rk-fila.podio .rk-nick,#tm .rk-fila.podio .rk-pts{color:var(--navy);opacity:1}
 #tm .rk-fila.podio:first-child{padding:16px 16px}
 #tm .rk-fila.podio:first-child .rk-nick{font-size:28px}
-#tm .rk-fila.yo{box-shadow:0 0 0 3px #efe8d8}
+#tm .rk-fila.yo{box-shadow:0 0 0 3px var(--cream)}
 #tm .rk-sep{text-align:center;color:var(--muted);letter-spacing:.3em}
-#tm .rk-vacio{text-align:center;color:var(--muted);font-size:16px;margin-top:32px;line-height:1.5}
+#tm .rk-vacio{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--muted);font-size:16px;margin-top:32px;line-height:1.5}
 #tm .rk-unir{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:16px}
-#tm .rk-unir input{height:54px;border-radius:12px;border:2px solid #c9a46a;background:#0f1d3a;color:#efe8d8;padding:0 16px;font-size:16px;min-width:0}
+#tm .rk-unir input{height:54px;border-radius:12px;border:2px solid var(--gold);background:var(--navy);color:var(--cream);padding:0 16px;font-size:16px;min-width:0}
 #tm .rk-unir .btn{min-height:54px;padding:0 16px}
-#tm .rk-antro{display:inline-block;margin-top:8px;border:1px solid #c9a46a;color:#c9a46a;font-family:var(--f-sans);font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;border-radius:12px;padding:4px 16px}
+#tm .rk-antro{display:inline-block;margin-top:8px;border:1px solid var(--gold);color:var(--gold);font-family:var(--f-sans);font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;border-radius:12px;padding:4px 16px}
 #tm .bt-sub{margin-top:8px;font-family:var(--f-sans);font-weight:600;font-size:16px;color:var(--muted)}
+#tm .ov-reto .rl-centro>.rl-linea.swap{animation:pop .3s ease-out}
+/* Pantallas vacías: un ícono, qué pasa y qué hacer */
+#tm .vacio-ic{display:grid;place-items:center;width:56px;height:56px;border-radius:var(--r);border:1px solid var(--line);color:var(--gold);margin-bottom:8px}
+#tm .vacio-ic .ico{width:28px;height:28px}
+#tm .rk-vacio b,#tm .muro-vacio b{font-size:20px;font-weight:800;color:var(--cream)}
+#tm .rk-vacio span:not(.vacio-ic){font-size:14px;color:var(--muted)}
+#tm .rk-vacio .btn{margin-top:16px;width:auto;padding:0 24px}
+#tm .muro-vacio{align-items:center}

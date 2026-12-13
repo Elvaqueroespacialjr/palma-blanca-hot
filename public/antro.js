@@ -273,7 +273,7 @@ function pintarMuro() {
   if (muroData === null) return;
   const now = Date.now() + muroSkew, mine = tokens();
   const list = muroData.filter(f => f.exp > now);
-  if (!list.length) { box.innerHTML = `<div class="muro-vacio"><b>Todavía no hay fotos</b><span>Sube la primera.</span></div>`; return; }
+  if (!list.length) { box.innerHTML = `<div class="muro-vacio"><span class="vacio-ic">${PBI("images")}</span><b>Todavía no hay fotos</b><span>Sube la primera de la noche.</span></div>`; return; }
   box.innerHTML = list.map(f => `<article class="post">
       <div class="post-h"><b>${esc(nombreFoto(f.nick, f.tipo))}</b>${f.tipo === "ruleta" && f.nick && f.nick !== "Anónimo" ? `<span class="post-tag">${ETIQUETA.ruleta}</span>` : ""}<span>${hace(now - f.ts)}</span></div>
       <img src="${esc(BASE + f.url)}" alt="${esc(nombreFoto(f.nick, f.tipo))} en el muro de Palma Blanca" loading="lazy" decoding="async">
@@ -415,7 +415,7 @@ function pintarRanking() {
   if (!rkData) { box.innerHTML = `<p class="rk-vacio">Cargando…</p>`; return; }
   if (rkData.error) { box.innerHTML = `<p class="rk-vacio">Sin señal. Reintentando…</p>`; return; }
   const L = rkData.ranking || [];
-  if (!L.length) { box.innerHTML = `<p class="rk-vacio">Nadie tiene puntos todavía.<br>Gira la ruleta.</p>`; return; }
+  if (!L.length) { box.innerHTML = `<div class="rk-vacio"><span class="vacio-ic">${PBI("trophy")}</span><b>Nadie tiene puntos todavía</b><span>El primero que sume sale aquí.</span><button type="button" class="btn btn-gold" data-go="ruleta">Girar la ruleta</button></div>`; box.querySelector("[data-go]").onclick = () => go("ruleta"); return; }
   box.innerHTML = L.map(filaRk).join("") + (rkData.tu && !L.some(f => f.tu) ? `<div class="rk-sep">···</div>${filaRk(rkData.tu)}` : "");
 }
 VIEWS.ranking = () => {
@@ -681,11 +681,14 @@ function contenidoRueda(sl) {
     const [x0, y0] = P(r, s.a0), [x1, y1] = P(r, s.a1), mid = (s.a0 + s.a1) / 2;
     p += `<path d="M160 160 L${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${s.c.bg}"/>`;
     lineas += `<line x1="160" y1="160" x2="${x0.toFixed(2)}" y2="${y0.toFixed(2)}"/>`;
-    const lbl = String(S.sobrio ? aAgua(s.c.corto) : s.c.corto).toUpperCase(), fs = lbl.length > 12 ? 11 : lbl.length > 9 ? 12.5 : 15;
+    /* La etiqueta cabe entre el centro y el borde: el tamaño se ajusta a lo largo del texto (máx. 17, mín. 10) */
+    const lbl = String(S.sobrio ? aAgua(s.c.corto) : s.c.corto).toUpperCase();
+    const ANCHO = 92, fs = Math.max(10, Math.min(17, ANCHO / (lbl.length * 0.66)));
+    const ajusta = lbl.length * fs * 0.66 > ANCHO ? ` textLength="${ANCHO}" lengthAdjust="spacingAndGlyphs"` : "";
     /* Mitad izquierda de la pantalla (según cómo quedó la ruleta): el texto se voltea para no verse de cabeza */
     const enPantalla = (((mid + rot) % 360) + 360) % 360, voltear = enPantalla > 180;
-    const R = 90, giro = `rotate(${(mid - 90).toFixed(2)} 160 160)` + (voltear ? ` rotate(180 ${160 + R} 160)` : "");
-    p += `<text x="${160 + R}" y="160" dy=".35em" text-anchor="middle" transform="${giro}" fill="${s.c.fg}" style="font:800 ${fs}px var(--f-sans);letter-spacing:.04em">${esc(lbl)}</text>`;
+    const R = 96, giro = `rotate(${(mid - 90).toFixed(2)} 160 160)` + (voltear ? ` rotate(180 ${160 + R} 160)` : "");
+    p += `<text x="${160 + R}" y="160" dy=".35em" text-anchor="middle"${ajusta} transform="${giro}" fill="${s.c.fg}" style="font:800 ${fs.toFixed(1)}px var(--f-sans);letter-spacing:.02em">${esc(lbl)}</text>`;
   });
   /* Líneas finas entre segmentos y borde delgado con puntitos dorados */
   let puntos = "";
@@ -823,7 +826,7 @@ try { new MutationObserver(temaCel).observe(tm, { childList: true }); } catch (e
 /* «Si no quiere, tú tomas.» sale abajo del reto, en chico */
 const SI_NO = /\s*(Si no quiere, tú tomas(?: agua)?\.)\s*$/i;
 function partirSiNo(t) { const m = String(t).match(SI_NO); return m ? [String(t).slice(0, m.index).trim().replace(/\.$/, ""), m[1]] : [String(t).replace(/\.$/, ""), ""]; }
-const etiDe = (c, fuente) => `${(CATS[c.categoria] || {}).nombre || "Ruleta"} · ${fuente || "Ruleta"}`;
+const etiDe = (c, fuente) => (CATS[c.categoria] || {}).nombre || fuente || "Ruleta";
 function pantallaFinal(ov, titulo, sub, fiesta) {
   ov.innerHTML = pantallaReto({ eti: "Pickup line", col: colorDe("misiones"),
     centro: `<div class="big${tamTexto(titulo)}">${esc(titulo)}</div>${sub ? `<div class="ins">${esc(sub)}</div>` : ""}`,

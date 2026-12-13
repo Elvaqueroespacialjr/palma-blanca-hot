@@ -24,9 +24,19 @@
   --t12:12px;--t14:14px;--t16:16px;--t20:20px;--t28:28px;--t40:40px;
   --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s6:48px;
   --r:12px;
+  /* Tipos con nombre (un solo lugar para la escala) */
+  --tipo-display:72px;--tipo-display-m:56px;--tipo-display-s:40px;--tipo-titulo:28px;--tipo-encabezado:20px;--tipo-texto:16px;--tipo-chico:14px;--tipo-etiqueta:12px;
+  /* Movimiento: rápido para tocar, medio para cambiar de pantalla; salida exponencial */
+  --t-rapido:120ms;--t-medio:240ms;--ease:cubic-bezier(.22,1,.36,1);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+::selection{background:#c9a46a;color:#0f1d3a}
+input,textarea{caret-color:#c9a46a}
+/* Al presionar: todo lo que se toca responde (se encoge un poco); el movimiento se respeta si piden menos */
+button,.btn,.door,.mode,[data-go],[role="button"]{transition:transform var(--t-rapido) var(--ease),background-color var(--t-medio) var(--ease),border-color var(--t-medio) var(--ease),color var(--t-medio) var(--ease),opacity var(--t-rapido) var(--ease)}
+button:not(:disabled):active,.btn:not(:disabled):active,.door:active,.mode:active,[data-go]:active,[role="button"]:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){button:active,.btn:active,.door:active,.mode:active,[data-go]:active,[role="button"]:active{transform:none}}
 [hidden]{display:none!important}
 html,body{min-height:100%}
 body{background:var(--navy);color:var(--bone);font-family:var(--f-sans);font-size:var(--t16);line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -169,7 +179,7 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
 #lp .btn{
   border:0;font-family:var(--f-sans);font-weight:700;font-size:16px;letter-spacing:.01em;
   background:var(--accent);color:var(--navy);min-height:56px;padding:16px 24px;border-radius:var(--r);
-  cursor:pointer;transition:opacity .12s ease;width:100%;max-width:360px;
+  cursor:pointer;transition:transform var(--t-rapido) var(--ease),opacity var(--t-rapido) var(--ease);width:100%;max-width:360px;
   display:inline-flex;align-items:center;justify-content:center;gap:8px
 }
 #lp .btn:active{opacity:.85}
@@ -191,8 +201,8 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
 #lp .chips{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;flex:1;overflow-y:auto}
 #lp .chip{background:var(--navy-2);border:1px solid var(--line);border-radius:var(--r);padding:8px 8px 8px 16px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;animation:lppop .2s ease}
 @keyframes lppop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
-#lp .chip b{color:var(--muted);cursor:pointer;display:grid;place-items:center;width:24px;height:24px}
-#lp .chip b .ico{width:16px;height:16px}
+#lp .chip-x{color:var(--muted);background:none;border:0;cursor:pointer;display:grid;place-items:center;width:40px;height:40px;margin:-8px -8px -8px 0;border-radius:var(--r)}
+#lp .chip-x .ico{width:16px;height:16px}
 #lp .empty{color:var(--muted);font-size:14px;margin:auto;text-align:center}
 #lp #players .btn{margin-top:16px;align-self:center}
 #lp .field{margin-bottom:16px}
@@ -201,12 +211,12 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
 #lp #modes{padding:24px 16px;justify-content:flex-start}
 #lp .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;align-content:start;overflow-y:auto;padding:8px 0}
 #lp #modes .grid{grid-auto-rows:max-content}
-#lp .mode{border-radius:var(--r);padding:24px 16px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;min-height:144px;
+#lp .mode{width:100%;text-align:left;font:inherit;color:inherit;border-radius:var(--r);padding:24px 16px;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;min-height:144px;
   background:var(--navy-2);border:1px solid var(--line);transition:border-color .15s ease,background-color .15s ease}
 #lp .mode:active{background:var(--navy-3);border-color:var(--accent)}
 #lp .mode:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#lp .mode .mname{font-family:var(--f-sans);font-weight:800;font-size:20px;line-height:1.2;color:var(--ink)}
-#lp .mode .mdesc{font-size:14px;color:var(--muted);line-height:1.4;margin-top:8px}
+#lp .mode .mname{display:block;font-family:var(--f-sans);font-weight:800;font-size:20px;line-height:1.2;color:var(--ink)}
+#lp .mode .mdesc{display:block;font-size:14px;color:var(--muted);line-height:1.4;margin-top:8px}
 #lp .m-hot{grid-column:1/-1;min-height:0;border-color:rgba(201,164,106,.6)}
 #lp .m-hot .mname{color:var(--accent)}
 #lp .lp-aviso{background:var(--navy-2);border:1px solid rgba(201,164,106,.5);border-radius:var(--r);padding:16px;font-size:14px;line-height:1.5;margin:8px 0}
@@ -224,7 +234,7 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
 #lp .lp-sw small{display:block;font-size:14px;color:var(--muted);font-weight:400;margin-top:8px}
 
 /* ---------- PARTIDA: la pantalla completa del color del reto ---------- */
-#lp #game{padding:0;cursor:pointer}
+#lp #game{padding:0}
 #lp .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px;flex:none}
 #lp .topbar .mtag{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);opacity:.85;border:1px solid currentColor;border-radius:var(--r);padding:8px 16px}
 #lp .topbar .x{background:none;border:1px solid rgba(239,232,216,.5);color:var(--ink);width:40px;height:40px;border-radius:var(--r);cursor:pointer;display:grid;place-items:center}
@@ -244,8 +254,11 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
 #lp .lp-acts{flex:none;display:grid;gap:8px;padding:0 16px 16px;justify-content:stretch}
 #lp .lp-acts .btn{max-width:none}
 #lp #game .lp-sig{background:var(--ink);color:var(--navy)}
-#lp #game .btn.ghost,#lp .lp-tomo{background:transparent;color:var(--ink);border:1px solid rgba(239,232,216,.5)}
-#lp .lp-tomo:disabled{opacity:.6}
+#lp #game .btn.ghost{background:transparent;color:var(--ink);border:1px solid rgba(239,232,216,.5)}
+/* «Lo tomó»: chico, junto a la carta; al tocarlo queda marcado */
+#lp .lp-tomo{margin-top:24px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:var(--r);border:1px solid rgba(239,232,216,.5);background:transparent;color:var(--ink);font:700 14px var(--f-sans);cursor:pointer}
+#lp .lp-tomo .ico{width:16px;height:16px}
+#lp .lp-tomo:disabled{background:var(--ink);color:var(--navy);border-color:var(--ink);opacity:1}
 #lp .lp-tomo[hidden]{display:none}
 #lp .lp-acts-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #lp .lp-acts-row .btn:disabled{opacity:.35}
@@ -256,8 +269,11 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
 #lp .lp-preview p{font-size:14px;color:var(--muted);max-width:32ch}
 #lp .lp-prev-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,360px)}
 #lp .lp-prev-acts .btn{text-decoration:none;display:flex;text-align:center}
-#lp .swap{animation:lpswap .32s ease-out}
-@keyframes lpswap{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* Cada carta entra deslizándose: hacia adelante desde la derecha, «Anterior» desde la izquierda */
+#lp .swap{animation:lpswap var(--t-medio) var(--ease)}
+#lp .swap-atras{animation:lpswapAtras var(--t-medio) var(--ease)}
+@keyframes lpswap{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
+@keyframes lpswapAtras{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#lp-app.jugando::before{animation:none}#lp .swap{animation:none}}
 
 /* ===== Tómala (Modo Antro) ===== */
@@ -278,6 +294,19 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
 #tm .orange{color:var(--orange)}
 #tm p{margin:0}
 #tm .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+#tm .tag{font-variant-numeric:tabular-nums}
+#tm .tag.sube{animation:ptsSube .6s var(--ease)}
+@keyframes ptsSube{0%{background:transparent}30%{background:var(--gold);color:var(--navy)}100%{background:transparent}}
+/* Con la barra de arriba, los puntos van en el mismo renglón que el título (sin renglón vacío) */
+body.pb-navon #tm .tm-wrap{position:relative}
+body.pb-navon #tm .top:has(+ :is(h1,h2,.h-lg,.h-xl)){position:absolute;top:0;right:0;margin:0;z-index:2}
+body.pb-navon #tm .tm-wrap > .top + :is(h1,h2,.h-lg,.h-xl){margin-top:0;padding-right:96px}
+/* Un solo «atrás»: el de la barra de arriba. El «Menú» de la página queda solo para el botón atrás del cel */
+body.pb-navon #tm-app > .atras-antro{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
+/* Cambiar de pestaña: la pantalla nueva entra suave */
+#tm .tm-wrap.entra{animation:tmEntra var(--t-medio) var(--ease)}
+@keyframes tmEntra{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#tm .tm-wrap.entra,#tm .tag.sube{animation:none}}
 #tm .top img{height:32px;width:auto;display:block}
 #tm .tag{font-family:var(--f-sans);font-weight:700;font-size:14px;border:1px solid var(--cream);padding:8px 8px;border-radius:var(--r);white-space:nowrap}
 #tm .tag.gold{border-color:var(--gold);color:var(--gold)}
@@ -295,7 +324,7 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
 #tm .rule{height:2px;background:var(--line);margin:24px 0}
 #tm .menu a{display:flex;align-items:center;gap:16px;padding:16px 0;border-top:1px solid var(--line);color:var(--cream);text-decoration:none}
 #tm .menu a:last-child{border-bottom:1px solid var(--line)}
-#tm .menu .n{font-family:var(--f-sans);font-weight:600;font-size:12px;letter-spacing:.08em;color:var(--gold);width:24px}
+#tm .menu .n{color:var(--gold);width:24px;display:flex}
 #tm .menu .t{font-family:var(--f-sans);font-weight:700;font-size:20px;line-height:1.2;flex:1}
 #tm .menu .d{display:block;font-family:var(--f-sans);font-weight:400;font-size:14px;color:var(--muted);margin-top:8px}
 #tm .menu .go{color:var(--gold);display:flex}
@@ -362,7 +391,7 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
 #tm .modal{position:fixed;inset:0;background:var(--navy);z-index:15;overflow:auto}
 #tm .pie-legal{margin-top:32px;text-align:center;font-size:12px;color:var(--muted);line-height:1.6}
 #tm .pie-legal b{font-family:var(--f-sans);font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--cream)}
-#tm .by{display:inline-flex;align-items:center;gap:8px}
+#tm .by{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
 #tm .by img{height:12px;width:auto}
 #tm a{color:var(--gold-2)}
 /* integración en la app Palma Blanca */
@@ -424,20 +453,18 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
   <!-- INTRO -->
   <section id="intro" class="screen active">
     <img class="lp-marca" id="lpLogo" alt="Palma Blanca">
-    <div class="kicker">+18 · Juego para tomar</div>
     <h1 class="logo">La<span>Peda</span></h1>
     <p class="tag">Agrega a tus amigos, elige un modo y que las cartas decidan.</p>
     <div class="btn-row">
       <button class="btn" data-lp="go('players')">Empezar</button>
     </div>
-    <p class="warn">Bebe con responsabilidad · No manejes</p>
+    <p class="warn">Solo +18 · Bebe con responsabilidad · No manejes</p>
     <button type="button" class="lp-link" data-privacidad style="margin-top:8px">Aviso de privacidad</button>
     <button type="button" class="lp-link" data-terminos>Términos y condiciones</button>
   </section>
 
   <!-- PLAYERS -->
   <section id="players" class="screen">
-    <div class="kicker">Paso 1</div>
     <h2 class="h">¿Quién<br>juega?</h2>
     <p class="sub">Mínimo 2 jugadores.</p>
     <div class="addbar">
@@ -451,28 +478,17 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
 
   <!-- MODES -->
   <section id="modes" class="screen">
-    <div class="kicker">Paso 2</div>
     <h2 class="h" style="margin-bottom:8px">Modos</h2>
     <div class="lp-opts">
       <label class="lp-sw"><input type="checkbox" id="optSobrio"><i aria-hidden="true"></i><span>Hoy no tomamos alcohol<small>Los tragos y shots se vuelven agua</small></span></label>
       <label class="lp-sw" id="optEqWrap" hidden><input type="checkbox" id="optEquipos"><i aria-hidden="true"></i><span>Jugar por equipos<small id="optEqTxt"></small></span></label>
     </div>
     <div class="grid">
-      <div class="mode m-hot" data-lp="startMode('hot')">
-        <div><div class="mname">Hot</div><div class="mdesc">Besos, confesiones y retos atrevidos. Siempre puedes pasar.</div></div>
-      </div>
-      <div class="mode m-pre" data-lp="startMode('pre')">
-        <div><div class="mname">Pre</div><div class="mdesc">Para calentar. Nadie ha empezado a tomar.</div></div>
-      </div>
-      <div class="mode m-peda" data-lp="startMode('peda')">
-        <div><div class="mname">Peda</div><div class="mdesc">Saquen los shots. Vida rockstar.</div></div>
-      </div>
-      <div class="mode m-after" data-lp="startMode('after')">
-        <div><div class="mname">After</div><div class="mdesc">Ya están bien pedos. A confesar.</div></div>
-      </div>
-      <div class="mode m-mixta" data-lp="startMode('mixta')">
-        <div><div class="mname">Mixta</div><div class="mdesc">Pre, peda y after revueltos.</div></div>
-      </div>
+      <button type="button" class="mode m-hot" data-lp="startMode('hot')"><span class="mname">Hot</span><span class="mdesc">Besos, confesiones y retos atrevidos. Siempre puedes pasar.</span></button>
+      <button type="button" class="mode m-pre" data-lp="startMode('pre')"><span class="mname">Pre</span><span class="mdesc">Para calentar. Nadie ha empezado a tomar.</span></button>
+      <button type="button" class="mode m-peda" data-lp="startMode('peda')"><span class="mname">Peda</span><span class="mdesc">Saquen los shots. Vida rockstar.</span></button>
+      <button type="button" class="mode m-after" data-lp="startMode('after')"><span class="mname">After</span><span class="mdesc">Ya están bien pedos. A confesar.</span></button>
+      <button type="button" class="mode m-mixta" data-lp="startMode('mixta')"><span class="mname">Mixta</span><span class="mdesc">Pre, peda y after revueltos.</span></button>
     </div>
     <button class="btn ghost" style="margin-top:16px;max-width:none" data-lp="go('players')"><i data-i="chevron-left"></i>Jugadores</button>
   </section>
@@ -489,17 +505,16 @@ h2{font-family:var(--f-sans);font-weight:800;font-size:var(--t28);line-height:1.
       <p class="lp-si" id="cardSi" hidden></p>
       <div class="miembros" id="cardMiembros"></div>
       <p class="sobrio-nota" id="sobrioNota" hidden>Sin alcohol: los tragos son de agua</p>
+      <button type="button" class="lp-tomo" id="btnTomo" data-lp="loTomo()" hidden>Lo tomó</button>
     </div>
     <div class="lp-acts">
-      <button type="button" class="btn lp-tomo" id="btnTomo" data-lp="loTomo()" hidden>Lo tomó</button>
-      <button type="button" class="btn lp-sig" data-lp="nextCard()">Siguiente</button>
       <div class="lp-acts-row"><button type="button" class="btn ghost" id="btnAnterior" data-lp="anterior()"><i data-i="chevron-left"></i>Anterior</button><button type="button" class="btn ghost lp-paso" data-lp="pasar()">Paso</button></div>
+      <button type="button" class="btn lp-sig" data-lp="nextCard()">Siguiente</button>
     </div>
   </section>
 
   <!-- RESUMEN -->
   <section id="resumen" class="screen">
-    <div class="kicker">Fin de la partida</div>
     <h2 class="h">Resumen de<br>la peda</h2>
     <div id="rsBody"></div>
     <div class="btn-row" style="max-width:none;margin-top:8px">
@@ -626,13 +641,18 @@ function toast(m){const t=$('#tm-toast');t.textContent=m;t.style.display='block'
 function rival(){const own=parseInt(S.mesa,10);let r;do{r=1+Math.floor(Math.random()*CONFIG.mesas)}while(r===own&&CONFIG.mesas>1);return r}
 function mesaTxt(){return S.mesa?'Mesa '+esc(S.mesa):'Barra'}
 function cabecera(){return `<div class="top"><img src="${ASSET.logo}" alt="Palma Blanca"><div style="display:flex;gap:8px"><span class="tag gold">${S.puntos} pts</span></div></div>`}
-function pie(){return `<div class="pie-legal"><b>EVITE EL EXCESO</b><br>Si tomas, no manejes. Pide tu agua en la barra.<br><span class="by"><button type="button" class="legal-link" data-privacidad style="color:inherit">Aviso de privacidad</button> · <button type="button" class="legal-link" data-terminos style="color:inherit">Términos</button><br>Hecho por <img src="${ASSET.astertap}" alt=""> AsterTap</span></div>`}
+function pie(){return `<div class="pie-legal"><b>EVITE EL EXCESO</b><br>Si tomas, no manejes. Pide tu agua en la barra.<br><button type="button" class="legal-link" data-privacidad style="color:inherit">Aviso de privacidad</button> · <button type="button" class="legal-link" data-terminos style="color:inherit">Términos</button><span class="by">Hecho por <img src="${ASSET.astertap}" alt=""> AsterTap</span></div>`}
 function nav(on){const t=$('#tm-tabs');t.hidden=false;t.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.go===on))}
 $('#tm-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)});
-function sumar(p,motivo){S.puntos+=p;save();toast('+'+p+' pts · '+motivo);if(window.pbRankingSync)window.pbRankingSync()}
+function sumar(p,motivo){const antes=S.puntos;S.puntos+=p;save();toast('+'+p+' pts · '+motivo);contarPuntos(antes,S.puntos);if(window.pbRankingSync)window.pbRankingSync()}
+/* Los puntos del encabezado suben contando, con un pulso dorado */
+function contarPuntos(de,a){const el=document.querySelector('#tm .top .tag');if(!el)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=a+' pts';return;}
+  el.classList.remove('sube');void el.offsetWidth;el.classList.add('sube');
+  const t0=performance.now(),d=600;const paso=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(de+(a-de)*e)+' pts';if(k<1)requestAnimationFrame(paso)};requestAnimationFrame(paso)}
 
 /* ===== PANTALLAS ===== */
-function go(v){window.scrollTo(0,0);(VIEWS[v]||VIEWS.inicio)();}
+function go(v){window.scrollTo(0,0);(VIEWS[v]||VIEWS.inicio)();const w=document.getElementById('tm-app');if(w){w.classList.remove('entra');void w.offsetWidth;w.classList.add('entra')}}
 const VIEWS={};
 
 VIEWS.inicio=()=>{
@@ -642,11 +662,11 @@ VIEWS.inicio=()=>{
   <p style="margin-top:16px;font-size:16px;color:var(--muted);line-height:1.5">Saca retos, gira la ruleta y sube tus fotos al muro.${S.sobrio?' Modo sin alcohol activado.':''}</p>
   <button class="btn btn-gold" style="margin-top:24px" id="saca">Saca un reto</button>
   <div class="menu" style="margin-top:24px">
-    <a href="#" data-go="ruleta"><span class="n">01</span><span class="t">Ruleta<span class="d">Shots, besos, retos y misiones.</span></span><span class="go">${PBI("chevron-right")}</span></a>
-    <a href="#" data-go="mesas"><span class="n">02</span><span class="t">Mesa vs mesa<span class="d">Tu mesa contra las demás. Gana un shot.</span></span><span class="go">${PBI("chevron-right")}</span></a>
-    <a href="#" data-go="muro"><span class="n">03</span><span class="t">El muro<span class="d">Las fotos de la noche. Duran 24 h.</span></span><span class="go">${PBI("chevron-right")}</span></a>
-    <a href="#" data-go="barra"><span class="n">04</span><span class="t">La barra<span class="d">Los drinks de la casa.</span></span><span class="go">${PBI("chevron-right")}</span></a>
-    <a href="#" data-go="botella"><span class="n">05</span><span class="t">Gira la botella<span class="d">Besos, shots y retos.</span></span><span class="go">${PBI("chevron-right")}</span></a>
+    <a href="#" data-go="ruleta"><span class="n">${PBI("loader-pinwheel")}</span><span class="t">Ruleta<span class="d">Shots, besos, retos y misiones.</span></span><span class="go">${PBI("chevron-right")}</span></a>
+    <a href="#" data-go="mesas"><span class="n">${PBI("users")}</span><span class="t">Mesa vs mesa<span class="d">Tu mesa contra las demás. Gana un shot.</span></span><span class="go">${PBI("chevron-right")}</span></a>
+    <a href="#" data-go="muro"><span class="n">${PBI("images")}</span><span class="t">El muro<span class="d">Las fotos de la noche. Duran 24 h.</span></span><span class="go">${PBI("chevron-right")}</span></a>
+    <a href="#" data-go="barra"><span class="n">${PBI("wine")}</span><span class="t">La barra<span class="d">Los drinks de la casa.</span></span><span class="go">${PBI("chevron-right")}</span></a>
+    <a href="#" data-go="botella"><span class="n">${PBI("rotate-cw")}</span><span class="t">Gira la botella<span class="d">Besos, shots y retos.</span></span><span class="go">${PBI("chevron-right")}</span></a>
   </div>
   <label class="check" style="margin-top:24px"><input type="checkbox" id="sob" ${S.sobrio?'checked':''}><span>Hoy no tomo (retos sin alcohol)</span></label>
   ${pie()}`;
@@ -671,7 +691,8 @@ VIEWS.retos=()=>{
   if(!actual){app.innerHTML=`${cabecera()}<p class="small">Agrega retos en data/retos.js</p>`;return;}
   const r=actual;
   app.innerHTML=`${cabecera()}
-  <div class="ra-carta"><div class="ra-k">Reto</div>${(()=>{const m=r.texto.match(/^(.*?)\.?\s*(Si no quiere, tú tomas\.)$/);const si=m?(S.sobrio?'Si no quiere, tú tomas agua.':m[2]):'';return `<div class="ra-txt">${esc(m?m[1]:r.texto)}</div>${si?`<div class="ra-si">${esc(si)}</div>`:''}`})()}<div class="ra-pts">+${r.p}</div></div>
+  <h1 class="h-lg">Retos</h1>
+  <div class="ra-carta"><div class="ra-k">Reto</div>${(()=>{const m=r.texto.match(/^(.*?)\.?\s*(Si no quiere, tú tomas\.)$/);const si=m?(S.sobrio?'Si no quiere, tú tomas agua.':m[2]):'';return `<div class="ra-txt">${esc(m?m[1]:r.texto)}</div>${si?`<div class="ra-si">${esc(si)}</div>`:''}`})()}</div>
   <div class="ra-acc">
     <button class="btn btn-gold" id="hecho">Hecho +${r.p}</button>
     <button class="btn btn-line ra-shot" id="shot">${S.sobrio?'Agua':'Shot'}</button>
@@ -883,7 +904,7 @@ function removePlayer(i) { players.splice(i, 1); guardarJugadores(); renderChips
 function renderChips() {
   const box = document.getElementById('chips');
   box.innerHTML = players.length
-    ? players.map((p, i) => `<span class="chip">${escapeHtml(p)} <b data-lp="removePlayer(${i})" role="button" aria-label="Quitar a ${escapeHtml(p)}">${PBI('x')}</b></span>`).join('')
+    ? players.map((p, i) => `<span class="chip">${escapeHtml(p)} <button type="button" class="chip-x" data-lp="removePlayer(${i})" aria-label="Quitar a ${escapeHtml(p)}">${PBI('x')}</button></span>`).join('')
     : '<p class="empty">Todavía no hay nadie</p>';
   const btn = document.getElementById('toModes'), ok = players.length >= 2;
   btn.style.opacity = ok ? '1' : '.4'; btn.style.pointerEvents = ok ? 'auto' : 'none';
@@ -998,7 +1019,8 @@ function mostrarCarta() {
   const puede = Array.isArray(c.track) && c.track.some(([, k]) => k > 0);
   const bt = document.getElementById('btnTomo'); bt.hidden = !puede; bt.disabled = c.tomado; bt.innerHTML = c.tomado ? PBI('check') + 'Anotado' : 'Lo tomó';
   document.getElementById('btnAnterior').disabled = historial.length < 2;
-  txt.classList.remove('swap'); void txt.offsetWidth; txt.classList.add('swap');
+  const anim = haciaAtras ? 'swap-atras' : 'swap'; haciaAtras = false;
+  txt.classList.remove('swap', 'swap-atras'); void txt.offsetWidth; txt.classList.add(anim);
 }
 /* Deshace lo que una carta sumó al resumen */
 function deshacer(c) {
@@ -1013,11 +1035,12 @@ function loTomo(e) {
   c.tomado = true; mostrarCarta();
 }
 /* «‹ Anterior»: regresa a la carta de antes (la actual vuelve al mazo) */
+let haciaAtras = false;
 function anterior(e) {
   if (e) e.stopPropagation();
   if (historial.length < 2) return;
   const c = historial.pop();
-  deshacer(c); bolsa.unshift(c.card); cola.push(c.j); count--;
+  deshacer(c); bolsa.unshift(c.card); cola.push(c.j); count--; haciaAtras = true;
   ultimoJ = historial[historial.length - 1].j;
   mostrarCarta();
 }
@@ -1060,7 +1083,7 @@ function endGame(e) {
   let h = `<div class="rs-big"><div><b>${count}</b><span>cartas</span></div><div><b>${d.mins}</b><span>minutos</span></div><div><b>${groupCards}</b><span>para todos</span></div></div>`;
   if (d.king && d.king[1].tragos > 0) h += `<div class="rs-award"><div><small>El más castigado</small><b>${nm(d.king[0])}</b><p>${d.king[1].tragos} ${UNI(d.king[1].tragos)} ${d.king[1].tragos === 1 ? 'tomado' : 'tomados'}</p></div></div>`;
   if (d.star && d.star[1].cards > 0) h += `<div class="rs-award"><div><small>Protagonista</small><b>${nm(d.star[0])}</b><p>Le salió en ${d.star[1].cards} ${d.star[1].cards === 1 ? 'carta' : 'cartas'}</p></div></div>`;
-  if (d.saved && d.rows.length > 1) h += `<div class="rs-award"><div><small>El más salvado</small><b>${nm(d.saved[0])}</b><p>Solo ${d.saved[1].tragos} ${UNI(d.saved[1].tragos)} ${d.saved[1].tragos === 1 ? 'tomado' : 'tomados'}</p></div></div>`;
+  if (d.saved && d.rows.length > 1) h += `<div class="rs-award"><div><small>El más salvado</small><b>${nm(d.saved[0])}</b><p>${d.saved[1].tragos ? `Solo ${d.saved[1].tragos} ${UNI(d.saved[1].tragos)} ${d.saved[1].tragos === 1 ? 'tomado' : 'tomados'}` : 'No tomó nada'}</p></div></div>`;
   h += `<div class="rs-table">${d.rows.map(([p, s]) => `<div><span>${nm(p)}</span><span>${s.cards} ${s.cards === 1 ? "carta" : "cartas"} · ${s.tragos} ${UNI(s.tragos)}${s.pasos ? ` · ${s.pasos} paso${s.pasos > 1 ? 's' : ''}` : ''}</span></div>`).join('')}</div>`;
   h += `<p class="rs-note">Los tragos solo cuentan cuando tocaron «Lo tomó». Sin contar las cartas para todos.</p>`;
   document.getElementById('rsBody').innerHTML = h;

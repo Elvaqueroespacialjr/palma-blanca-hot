@@ -130,7 +130,7 @@ function pintarTop() {
 function pintarAcciones() {
   const el = $("#mvAcc"); if (!el) return;
   const puedePush = "Notification" in window && Notification.permission === "granted" && S.mvmPush;
-  el.innerHTML = `<button type="button" class="btn btn-gold" data-x="marcador">Marcador en vivo</button>
+  el.innerHTML = `<button type="button" class="btn btn-line" data-x="marcador">Marcador en vivo</button>
     <div class="row2">${V.yo.capitan ? `<button type="button" class="btn btn-line" data-x="mesa">Mi mesa</button>` : `<button type="button" class="btn btn-line" data-x="cambiar">Cambiar mesa</button>`}
     <button type="button" class="btn btn-line" data-x="avisos"${puedePush ? " disabled" : ""}>${puedePush ? "Avisos activos" : "Activar avisos"}</button></div>`;
   el.onclick = e => { const b = e.target.closest("[data-x]"); if (!b) return; const x = b.dataset.x;
@@ -171,7 +171,7 @@ function tick(forzar) {
 }
 function encabezado(r, extra) {
   const j = juego(r.tipo);
-  return `<div class="mv-k">Reto · Mesa vs Mesa</div><div class="mv-tit">${esc(r.nombre || j.nombre)}</div>
+  return `<div class="mv-tit">${esc(r.nombre || j.nombre)}</div>
     ${r.tema ? `<div class="mv-tema">${esc(r.tema)}</div>` : ""}${extra || ""}`;
 }
 function pintarReto(box, r, F, cambio) {
@@ -182,7 +182,7 @@ function pintarReto(box, r, F, cambio) {
   if (enJuego && cambio && F.f === "previa") setTimeout(() => { const b = $("#mvReto"); if (b) b.scrollIntoView({ block: "start", behavior: reduce() ? "auto" : "smooth" }); }, 60);
   if (!r) {
     const u = V.ultimo, m = V.yo.mesa.num;
-    box.innerHTML = `<div class="mv-nada"><div class="mv-k">Mesa vs Mesa</div><div class="mv-tit">Esperando el próximo reto</div>
+    box.innerHTML = `<div class="mv-nada"><div class="mv-tit">Esperando el próximo reto</div>
       ${u ? `<div class="mv-ult">${resumenMio(u, m)}<button type="button" class="btn btn-line" id="mvVerRes">Ver resultados de ${esc(u.nombre)}</button></div>` : ""}</div>`;
     const b = $("#mvVerRes"); if (b) b.onclick = () => mostrarResultado(u);
     return;

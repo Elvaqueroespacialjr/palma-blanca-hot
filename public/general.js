@@ -247,3 +247,9 @@ new MutationObserver(programar).observe(document.body, { childList: true, subtre
 window.addEventListener("hashchange", programar);
 pintar();
 })();
+
+/* Vibración muy suave al tocar cualquier botón (solo si el cel la tiene y el usuario ya tocó la página) */
+document.addEventListener("pointerdown", e => {
+  if (!e.target.closest("button,.btn,.door,.mode,[data-go],[role='button']")) return;
+  try { const ua = navigator.userActivation; if (navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(6); } catch (err) {}
+}, { passive: true });
