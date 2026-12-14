@@ -44,7 +44,8 @@ function recibir(d) {
   skew = (d.now || Date.now()) - Date.now();
   V = d; conectado = true;
   if (d.reto && (!antes || !antes.reto || antes.reto.id !== d.reto.id)) nuevoReto(d.reto);
-  if (d.ultimo && antes && (!antes.ultimo || antes.ultimo.id !== d.ultimo.id) && d.yo) mostrarResultado(d.ultimo);
+  /* El resultado solo sale si no empezó otro reto (si no, taparía el juego nuevo) */
+  if (d.ultimo && antes && (!antes.ultimo || antes.ultimo.id !== d.ultimo.id) && d.yo && !d.reto) mostrarResultado(d.ultimo);
   if (d.yo) { S.mvmNoche = Date.now(); save(); }
   pintar();
 }
@@ -60,6 +61,9 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 /* ---------- Avisos dentro de la app ---------- */
 function nuevoReto(r) {
+  /* Si quedó abierto el resultado del reto anterior, se cierra para que no tape el juego */
+  document.querySelectorAll(".ov.mv-res").forEach(o => o.remove());
+  if (!tm.querySelector(".ov")) lock(false);
   actx(); vib([200, 100, 200, 100, 400]);
   [523, 659, 784].forEach((f, i) => tone(f, .18, "triangle", .12, i * .12));
   if (!seVe()) {
